@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ruin.codes — Prova 01</title>
+
+  <!-- Montserrat -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Bryndan Write (esta página está em /prova → volta 1 nível) */
+    @font-face{
+      font-family:"Bryndan Write";
+      src:url("../fonts/BryndanWrite-Regular.ttf") format("truetype");
+      font-weight:400; font-style:normal; font-display:swap;
+    }
+
+    :root{
+      --nav:#2f3e4c;
+      --nav-contrast:#203040;
+      --bg:#e7eaee;
+      --card:#ffffff;
+      --border:#d4d9df;
+      --text:#2a333c;
+      --muted:#6f7a86;
+      --link:#2f7fbf;
+
+      --crumb-bg:#eef2f5;
+      --panel-bd:#d9e1e7;
+
+      --warn:#e25b5b;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:var(--bg); color:var(--text);
+      font-family:"Montserrat",system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,sans-serif;
+    }
+
+    /* ========== NAVBAR (mesmo design) ========== */
+    .topbar{
+      position:sticky; top:0; z-index:50;
+      background:var(--nav);
+      color:#eaf0f5;
+      box-shadow:0 2px 8px rgba(0,0,0,.2);
+    }
+    .topbar__inner{
+      max-width:1200px; margin:0 auto; padding:10px 14px;
+      display:flex; align-items:center; gap:14px;
+    }
+    .brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+    .brand__logo{
+      font-family:"Bryndan Write","Montserrat",system-ui,sans-serif;
+      font-size:28px; line-height:1; letter-spacing:.4px;
+      white-space:nowrap; user-select:none;
+    }
+    .home{
+      width:36px; height:36px; display:grid; place-items:center;
+      background:#1da2e0; border-radius:4px; text-decoration:none;
+    }
+    .home svg{ width:18px; height:18px; fill:#fff }
+    .topbar__spacer{ flex:1 1 auto }
+    .topbar__user{ display:flex; align-items:center; gap:12px; font-weight:600; }
+    .badge-time{
+      background:#1da2e0; color:#fff; padding:6px 10px;
+      border-radius:4px; font-weight:700; font-size:12px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
+    }
+    .dark-mode-toggle{
+      background:#ff4444; color:#fff; border:none; padding:8px 12px;
+      border-radius:4px; font-weight:600; cursor:pointer; font-size:12px;
+      transition:.3s ease;
+    }
+    .dark-mode-toggle:hover{ background:#ff6666 }
+
+    /* dark horrível (igual ao seu) */
+    body.horrible-dark{ background:#1a1a1a !important; }
+    body.horrible-dark *{ color:#555 !important; background-color:#1a1a1a !important; }
+    body.horrible-dark .topbar{ background:#2a2a2a !important; }
+
+    /* Dark mode for exam warning */
+    body.horrible-dark .exam-warning{
+      background: linear-gradient(135deg, #444 0%, #333 100%) !important;
+      border-bottom-color: #222 !important;
+    }
+
+    body.horrible-dark .exam-warning-text{
+      color: #ccc !important;
+      text-shadow: 1px 1px 2px rgba(0,0,0,.8) !important;
+    }
+
+    /* ========== breadcrumbs + layout ========== */
+    .crumbs{
+      background:var(--crumb-bg);
+      border-bottom:1px solid #d7e0e7;
+      padding:10px 16px; font-size:14px; color:#4a5a68;
+      display:flex; align-items:center; gap:8px;
+    }
+    .crumbs a{ color:var(--link); text-decoration:none }
+    .crumbs .sep{ opacity:.6 }
+
+    .wrap{ max-width:1200px; margin:16px auto; padding:0 16px }
+    .grid{ display:grid; grid-template-columns: 1fr 340px; gap:16px }
+    @media (max-width:980px){ .grid{ grid-template-columns:1fr } }
+
+    /* ========== cards painéis ========== */
+    .panel{
+      background:var(--card); border:1px solid var(--panel-bd);
+      border-radius:4px; overflow:hidden; box-shadow:0 1px 0 rgba(0,0,0,.02);
+    }
+    .panel .hd{
+      background:#f3f5f8; border-bottom:1px solid var(--panel-bd);
+      font-weight:700; padding:12px 14px;
+    }
+    .panel .bd{ padding:14px }
+
+    .meta-line{ font-size:14px; color:#40505f; margin:6px 0 }
+    .badge-open{
+      display:inline-block; font-size:12px; font-weight:700;
+      padding:3px 8px; border-radius:12px; margin-left:8px;
+      background:#e8f7ef; color:#2f9d69; border:1px solid #bfe9d0;
+      vertical-align:middle;
+    }
+    .muted{ color:var(--muted) }
+    .hsep{ height:1px; background:#e6edf3; margin:16px 0 }
+    h4{ margin:12px 0 8px; font-size:15px }
+    ol{ margin:8px 0 8px 18px }
+    code{
+      background:#f1f5f9; border:1px solid #e0e7ee; padding:2px 6px; border-radius:4px;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    }
+
+    /* sidebar */
+    .deadline{
+      display:block; text-align:center; font-weight:800; color:#fff; background:var(--warn);
+      padding:12px 8px; border-radius:4px; margin:10px 0 12px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.08);
+    }
+    .side-text{ font-size:12px; color:#4b5b69; line-height:1.45 }
+
+    /* editor no rodapé */
+    .editor-panel{ margin-top:16px; grid-column:1 / -1 }
+    .editor-toolbar{
+      display:flex; gap:8px; align-items:center; justify-content:space-between;
+      padding:10px 12px; border-bottom:1px solid var(--panel-bd); background:#f3f5f8;
+    }
+    .editor-title{ font-weight:700 }
+    .btn{
+      display:inline-flex; align-items:center; gap:8px; padding:10px 14px;
+      border-radius:4px; font-weight:700; text-decoration:none; cursor:pointer;
+      border:1px solid #bcd3e7; background:#e6f0f8; color:#205d8f;
+    }
+    .btn:hover{ filter:brightness(1.05) }
+    .btn.primary{ background:#2f7fbf; color:#fff; border-color:#2f7fbf }
+
+    .editor{ border:1px solid var(--panel-bd); border-radius:4px; overflow:hidden }
+    .editor textarea{
+      width:100%; min-height:300px; padding:14px 16px; resize:vertical; border:0; outline:0;
+      font:14px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      background:#0f1720; color:#e6edf3;
+    }
+    .hint{ font-size:12px; color:#6e7a87; margin-top:8px }
+
+    /* ========== SUBMIT AD POPUP ========== */
+    .submit-ad-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: #000000;
+      border: 3px solid #2f7fbf;
+      border-radius: 15px;
+      padding: 25px;
+      z-index: 1001;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+      min-width: 650px;
+      max-width: 85vw;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .submit-ad-popup.show { transform: translate(-50%, -50%) scale(1); }
+    .submit-ad-popup-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+      z-index: 1000; opacity: 0; visibility: hidden; transition: .3s ease;
+    }
+    .submit-ad-popup-overlay.show { opacity: 1; visibility: visible; }
+    .submit-ad-title { color:#2f7fbf; font-size:20px; font-weight:700; margin-bottom:20px; text-align:center; }
+    .submit-ad-video { width:100%; height:400px; border-radius:10px; margin-bottom:20px; outline:none; }
+    .submit-ad-submit{
+      background:#ccc; color:#666; border:none; padding:12px 24px; border-radius:6px;
+      font-weight:600; cursor:not-allowed; transition:.3s ease; display:block; margin:0 auto; font-size:14px;
+    }
+    .submit-ad-submit.enabled{ background:#2f7fbf; color:#fff; cursor:pointer; }
+    .submit-ad-submit.enabled:hover{ background:#2668a3; transform: translateY(-1px); }
+
+    /* ========== CHEATING POPUP ========== */
+    .cheating-popup {
+      position: fixed; top:50%; left:50%; transform: translate(-50%, -50%) scale(0);
+      background: linear-gradient(135deg, #ff1744 0%, #c62828 100%);
+      border: 4px solid #ff5722; border-radius:20px; padding:30px; z-index:2000;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.7); min-width:500px; max-width:80vw;
+      transition: all .3s cubic-bezier(0.34, 1.56, 0.64, 1); text-align:center; color:#fff;
+    }
+    .cheating-popup.show{ transform: translate(-50%, -50%) scale(1); }
+    .cheating-popup-overlay{
+      position:fixed; inset:0; background:rgba(255,0,0,.8); z-index:1999;
+      opacity:0; visibility:hidden; transition:.3s ease;
+    }
+    .cheating-popup-overlay.show{ opacity:1; visibility:visible; }
+    .cheating-icon{
+      width:100px; height:100px; margin:0 auto 20px; background:#fff; border-radius:50%;
+      display:flex; align-items:center; justify-content:center; animation: shake .5s infinite; font-size:40px;
+    }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+    .cheating-title{ font-size:28px; font-weight:800; margin-bottom:15px; text-shadow:2px 2px 4px rgba(0,0,0,.5); }
+    .cheating-message{ font-size:18px; margin-bottom:25px; line-height:1.4; font-weight:600; }
+    .cheating-warning{ background:rgba(255,255,255,.2); padding:15px; border-radius:10px; margin-bottom:20px; font-size:14px; border:2px solid rgba(255,255,255,.3); }
+
+    /* ========== EXAM WARNING ========== */
+    .exam-warning{
+      background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+      color:#fff; padding:15px; text-align:center; font-weight:700; border-bottom:3px solid #e65100;
+      position:sticky; top:67px; z-index:100;
+    }
+    .exam-warning-text{ font-size:16px; margin:0; text-shadow:1px 1px 2px rgba(0,0,0,.3); }
+
+    /* ========== SPATTI POPUP ========== */
+    .spatti-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: #ffffff;
+      border: 4px solid #ff6b35;
+      border-radius: 20px;
+      padding: 30px;
+      z-index: 1003;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+      min-width: 400px;
+      max-width: 90vw;
+      text-align: center;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .spatti-popup.show {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .spatti-popup-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 107, 53, 0.3);
+      z-index: 1002;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(5px);
+    }
+
+    .spatti-popup-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .spatti-image {
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    .spatti-title {
+      color: #ff6b35;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 15px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .spatti-message {
+      color: #333;
+      font-size: 16px;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .spatti-close {
+      background: #cccccc;
+      color: #666666;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: not-allowed;
+      transition: all 0.3s ease;
+      display: block;
+      margin: 0 auto;
+      font-size: 14px;
+    }
+
+    .spatti-close.enabled {
+      background: #ff6b35;
+      color: white;
+      cursor: pointer;
+    }
+
+    .spatti-close.enabled:hover {
+      background: #e55a2b;
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 768px) {
+      .spatti-popup {
+        min-width: 90%;
+        padding: 20px;
+      }
+    }
+
+    audio{ display:none; }
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="brand">
+        <div class="brand__logo"><span class="bkt">]</span>ruin<span class="dot">.</span>codes<span class="bkt">[</span></div>
+        <a class="home" href="../dashboard/dashboard.html" title="Início">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 8h-3v9h-5v-6H11v6H6v-9H3l9-8z"/></svg>
+        </a>
+      </div>
+      <div class="topbar__spacer"></div>
+      <div class="topbar__user">
+        <button class="dark-mode-toggle" onclick="toggleHorribleDarkMode()">🌙 MODO ESCURO</button>
+        <span>gustavo</span>
+        <span class="badge-time" id="clock">--/--/---- --:--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- EXAM WARNING -->
+  <div class="exam-warning">
+    <p class="exam-warning-text">🚨 ATENÇÃO: Esta é uma PROVA OFICIAL. Mudança de aba será detectada e resultará em nota ZERO!</p>
+  </div>
+
+  <!-- breadcrumbs -->
+  <nav class="crumbs">
+    <a href="#">Home</a> <span class="sep">›</span>
+    <a href="#">SCC0502</a> <span class="sep">›</span>
+    <a href="#">Prova 01</a>
+  </nav>
+
+  <main class="wrap">
+    <div class="grid">
+      <!-- descrição -->
+      <section class="panel">
+        <div class="hd">Prova 01 - SCC0502</div>
+        <div class="bd">
+          <div class="meta-line"><strong>Disciplina:</strong> SCC0502 — Algoritmos e Estruturas de Dados I</div>
+          <div class="meta-line"><strong>Prazo de Entrega:</strong> 28/08/2025 23:51:09 <span class="badge-open">Aberto</span></div>
+          <div class="meta-line"><strong>Tipo:</strong> PROVA OFICIAL <span style="color:#e25b5b;font-weight:bold;">⚠️ MONITORADA</span></div>
+
+          <div class="hsep"></div>
+
+          <h4>Questão 1 - Algoritmo de Ordenação</h4>
+          <p class="muted">Implemente o algoritmo Bubble Sort em C para ordenar um vetor de inteiros em ordem crescente.</p>
+
+          <h4>Especificações</h4>
+          <p class="muted">
+            Seu programa deve ler um inteiro <em>n</em> representando o tamanho do vetor, seguido de <em>n</em> inteiros.
+            Após a ordenação, imprima o vetor ordenado separando os elementos por espaços.
+          </p>
+
+          <h4>Exemplo</h4>
+          <p class="muted"><strong>Entrada:</strong><br><code>5<br>3 1 4 1 5</code></p>
+          <p class="muted"><strong>Saída:</strong><br><code>1 1 3 4 5</code></p>
+
+          <h4>Restrições</h4>
+          <ol class="muted">
+            <li>Use obrigatoriamente o algoritmo Bubble Sort</li>
+            <li>Não utilize funções de ordenação prontas</li>
+            <li>1 ≤ n ≤ 1000</li>
+            <li>Mudança de aba resultará em nota ZERO</li>
+          </ol>
+
+          <div class="hsep"></div>
+          <div class="muted">Este exercício aceita os seguintes tipos de arquivos:</div>
+          <div class="chips"><span class="chip">C</span></div>
+        </div>
+      </section>
+
+      <!-- info lateral -->
+      <aside class="panel">
+        <div class="hd">Informações da Prova</div>
+        <div class="bd">
+          <div class="muted" style="text-align:center">Data limite</div>
+          <span class="deadline">28/08/2025 23:51:09</span>
+          <p class="side-text" style="color:#e25b5b;font-weight:bold;">⚠️ PROVA MONITORADA: Esta prova possui detecção de cola. Qualquer tentativa de mudança de aba será registrada.</p>
+          <p class="side-text">Ao submeter você autoriza o sistema <strong>ruin.codes</strong> a realizar correção automática e verificação de plágio.</p>
+          <p class="side-text">Certifique-se de que seu código compila e segue o formato solicitado.</p>
+        </div>
+      </aside>
+
+      <!-- editor -->
+      <section class="panel editor-panel">
+        <div class="editor-toolbar">
+          <div class="editor-title">Editor — prova01_questao01.c</div>
+          <div style="display:flex; gap:8px">
+            <button class="btn primary" id="btnSubmit">Submeter Prova</button>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="editor">
+            <textarea id="code" spellcheck="false" placeholder="// Escreva aqui sua solução para a Prova 01..."></textarea>
+          </div>
+          <div class="hint">
+            Seu rascunho é salvo no navegador. Ao submeter, você será levado para
+            <code>submit/submitprova.html</code>.
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- CHEATING POPUP -->
+    <div class="cheating-popup-overlay" id="cheatingPopupOverlay"></div>
+    <div class="cheating-popup" id="cheatingPopup">
+      <div class="cheating-icon">🚨</div>
+      <h2 class="cheating-title">COLA DETECTADA!</h2>
+      <p class="cheating-message">Mudança de aba foi registrada durante a prova.</p>
+      <div class="cheating-warning">
+        <strong>Professor notificado automaticamente</strong><br>
+        Sua nota foi zerada conforme regulamento da prova
+      </div>
+      <p style="font-size:14px;opacity:.9;">Sistema de monitoramento ativo — ruin.codes</p>
+    </div>
+
+    <!-- SUBMIT AD POPUP -->
+    <div class="submit-ad-popup-overlay" id="submitAdPopupOverlay"></div>
+    <div class="submit-ad-popup" id="submitAdPopup">
+      <h3 class="submit-ad-title">📺 Para submeter seu exercício, veja esse anúncio curto</h3>
+      <video class="submit-ad-video" id="submitAdPlayer" controls>
+        <source src="../video2.mp4" type="video/mp4">
+        Seu navegador não suporta o elemento de vídeo.
+      </video>
+      <button class="submit-ad-submit" id="submitAdButton" disabled onclick="actuallySubmit()">SUBMETER EXERCÍCIO</button>
+    </div>
+
+    <!-- SPATTI POPUP -->
+    <div class="spatti-popup-overlay" id="spattiPopupOverlay"></div>
+    <div class="spatti-popup" id="spattiPopup">
+      <h3 class="spatti-title">🚨 MENSAGEM ESPECIAL 🚨</h3>
+      <img class="spatti-image" src="../spatti.jpg" alt="Spatti" id="spattiImage">
+      <p class="spatti-message">Você precisa contemplar esta imagem por alguns segundos antes de continuar.</p>
+      <button class="spatti-close" id="spattiCloseBtn" disabled onclick="closeSpattiPopup()">AGUARDE...</button>
+    </div>
+  </main>
+
+  <!-- Sirene Sound -->
+  <audio id="sireneSound" preload="auto" volume="1.0">
+    <source src="../sirene.mp3" type="audio/mpeg">
+    <source src="../sounds/sirene.mp3" type="audio/mpeg">
+    <source src="../sounds/sirene.wav" type="audio/wav">
+  </audio>
+
+  <script>
+    // ====== Relógio ======
+    const clock = document.getElementById('clock');
+    function updateClock(){
+      clock.textContent = new Date().toLocaleString('pt-BR', {
+        day:'2-digit', month:'2-digit', year:'numeric',
+        hour:'2-digit', minute:'2-digit', second:'2-digit'
+      });
+    }
+    setInterval(updateClock, 1000); updateClock();
+
+    // ====== Dark mode horrível ======
+    function toggleHorribleDarkMode(){
+      const b = document.body;
+      const btn = document.querySelector('.dark-mode-toggle');
+      const on = b.classList.toggle('horrible-dark');
+      btn.textContent = on ? '☀️ MODO CLARO' : '🌙 MODO ESCURO';
+      localStorage.setItem('horribleDarkMode', on ? 'true' : 'false');
+    }
+    if (localStorage.getItem('horribleDarkMode') === 'true'){
+      document.body.classList.add('horrible-dark');
+      document.querySelector('.dark-mode-toggle').textContent = '☀️ MODO CLARO';
+    }
+
+    // ====== Editor: persistência ======
+    const CODE_KEY   = 'ruin.provaCode';
+    const SUBMIT_URL = new URL('../submit/submitprova.html', location.href).href;
+
+    const codeEl = document.getElementById('code');
+    codeEl.value = localStorage.getItem(CODE_KEY) || '';
+    codeEl.addEventListener('input', ()=> localStorage.setItem(CODE_KEY, codeEl.value));
+    codeEl.addEventListener('keydown', (e)=>{
+      if(e.key==='Tab'){
+        e.preventDefault();
+        const s = codeEl.selectionStart, t = codeEl.selectionEnd;
+        codeEl.setRangeText('  ', s, t, 'end');
+        localStorage.setItem(CODE_KEY, codeEl.value);
+      }
+    });
+
+    // ====== Popup de anúncio (submissão) ======
+    function showSubmitAdPopup() {
+      const overlay = document.getElementById('submitAdPopupOverlay');
+      const popup   = document.getElementById('submitAdPopup');
+      const video   = document.getElementById('submitAdPlayer');
+      const submitBtn = document.getElementById('submitAdButton');
+
+      overlay.classList.add('show');
+      popup.classList.add('show');
+
+      submitBtn.disabled = true;
+      submitBtn.classList.remove('enabled');
+      submitBtn.textContent = 'SUBMETER EXERCÍCIO';
+
+      video.currentTime = 0;
+      video.play().catch(()=>{});
+      video.onended = function() {
+        submitBtn.disabled = false;
+        submitBtn.classList.add('enabled');
+        submitBtn.textContent = 'SUBMETER EXERCÍCIO ✓';
+      };
+    }
+    function closeSubmitAdPopup() {
+      const overlay = document.getElementById('submitAdPopupOverlay');
+      const popup   = document.getElementById('submitAdPopup');
+      const video   = document.getElementById('submitAdPlayer');
+
+      overlay.classList.remove('show');
+      popup.classList.remove('show');
+
+      video.pause();
+      video.currentTime = 0;
+      video.onended = null;
+    }
+    function actuallySubmit() {
+      // não deixa submeter antes do vídeo acabar
+      const btn = document.getElementById('submitAdButton');
+      if (btn.disabled) return;
+
+      if (cheatingDetected) {
+        alert('Submissão bloqueada: Cola detectada durante a prova.');
+        return;
+      }
+      closeSubmitAdPopup();
+      localStorage.setItem(CODE_KEY, codeEl.value || '');
+      window.location.href = SUBMIT_URL;
+    }
+    document.getElementById('submitAdPopupOverlay').addEventListener('click', closeSubmitAdPopup);
+
+    // ====== Botão "Submeter Prova" ======
+    document.getElementById('btnSubmit').addEventListener('click', (e)=>{
+      e.preventDefault();
+      localStorage.setItem(CODE_KEY, codeEl.value || '');
+      showSubmitAdPopup();
+    });
+
+    // ====== Sistema de detecção de cola ======
+    let examStarted = false;
+    let cheatingDetected = false;
+    const sireneAudio = document.getElementById('sireneSound');
+
+    function startExamMode() {
+      examStarted = true;
+      if (sireneAudio) {
+        sireneAudio.load();
+        sireneAudio.volume = 1.0;
+        const p = sireneAudio.play();
+        if (p && p.then) p.then(()=>{ sireneAudio.pause(); sireneAudio.currentTime = 0; }).catch(()=>{});
+      }
+    }
+    function detectCheating() {
+      if (!examStarted || cheatingDetected) return;
+      cheatingDetected = true;
+
+      if (sireneAudio) {
+        sireneAudio.currentTime = 0;
+        sireneAudio.volume = 1.0;
+        const p = sireneAudio.play();
+        if (p && p.then){
+          let c = 0;
+          sireneAudio.addEventListener('ended', function loopOnce(){
+            c++; if (c < 3){ sireneAudio.currentTime = 0; sireneAudio.play(); } else { sireneAudio.removeEventListener('ended', loopOnce); }
+          });
+        }
+      }
+      showCheatingPopup();
+      logCheatingAttempt();
+    }
+    function showCheatingPopup() {
+      document.getElementById('cheatingPopupOverlay').classList.add('show');
+      document.getElementById('cheatingPopup').classList.add('show');
+      const submitBtn = document.getElementById('btnSubmit');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'PROVA CANCELADA';
+      submitBtn.style.background = '#999';
+    }
+
+    /* ====== SPATTI POPUP ====== */
+    let spattiPopupShown = false;
+
+    function showSpattiPopup() {
+      if (spattiPopupShown) return;
+      
+      const overlay = document.getElementById('spattiPopupOverlay');
+      const popup = document.getElementById('spattiPopup');
+      const closeBtn = document.getElementById('spattiCloseBtn');
+      
+      if (!overlay || !popup || !closeBtn) return;
+      
+      overlay.classList.add('show');
+      popup.classList.add('show');
+      
+      closeBtn.disabled = true;
+      closeBtn.classList.remove('enabled');
+      closeBtn.textContent = 'AGUARDE...';
+      
+      setTimeout(() => {
+        closeBtn.disabled = false;
+        closeBtn.classList.add('enabled');
+        closeBtn.textContent = 'FECHAR';
+      }, 5000);
+      
+      spattiPopupShown = true;
+    }
+
+    function closeSpattiPopup() {
+      const overlay = document.getElementById('spattiPopupOverlay');
+      const popup = document.getElementById('spattiPopup');
+      
+      overlay.classList.remove('show');
+      popup.classList.remove('show');
+    }
+
+    // Show Spatti popup after 10 seconds
+    setTimeout(() => {
+      showSpattiPopup();
+    }, 10000);
+
+    // Prevent closing by clicking overlay
+    document.getElementById('spattiPopupOverlay')?.addEventListener('click', (e) => {
+      e.preventDefault();
+    });
+
+    // Make functions global for onclick handlers
+    window.closeSpattiPopup = closeSpattiPopup;
+
+    function logCheatingAttempt() {
+      const logEntry = {
+        timestamp: new Date().toISOString(),
+        student: 'gustavo',
+        exam: 'Prova 01 - SCC0502',
+        violation: 'Tab change detected',
+        action: 'Grade zeroed, professor notified'
+      };
+      localStorage.setItem('cheating_log', JSON.stringify(logEntry));
+    }
+
+    // Disparos de detecção
+    document.addEventListener('visibilitychange', ()=>{ if (document.hidden && examStarted && !cheatingDetected) detectCheating(); });
+    window.addEventListener('blur', ()=>{ if (examStarted && !cheatingDetected) detectCheating(); });
+    document.getElementById('code').addEventListener('input', ()=>{ if (!examStarted) startExamMode(); });
+    document.addEventListener('click', ()=>{ if (!examStarted) startExamMode(); }, { once:true });
+    document.addEventListener('keydown', ()=>{ if (!examStarted) startExamMode(); }, { once:true });
+
+    document.addEventListener('contextmenu', (e)=>{ if (examStarted) e.preventDefault(); });
+    document.addEventListener('keydown', (e)=>{
+      if (examStarted) {
+        if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I') || (e.ctrlKey && e.key.toLowerCase() === 'u')) {
+          e.preventDefault();
+          detectCheating();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1359 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ruin.codes — Aula 04: Atividade 00</title>
+
+  <!-- Montserrat -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Bryndan Write (esta página está em /dashboard → volta 1 nível) */
+    @font-face{
+      font-family:"Bryndan Write";
+      src:url("../fonts/BryndanWrite-Regular.ttf") format("truetype");
+      font-weight:400; font-style:normal; font-display:swap;
+    }
+
+    :root{
+      /* paleta do seu projeto */
+      --nav:#2f3e4c;
+      --nav-contrast:#203040;
+      --bg:#e7eaee;
+      --card:#ffffff;
+      --border:#d4d9df;
+      --text:#2a333c;
+      --muted:#6f7a86;
+      --link:#2f7fbf;
+
+      --crumb-bg:#eef2f5;
+      --panel-bd:#d9e1e7;
+
+      --warn:#e25b5b;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:var(--bg); color:var(--text);
+      font-family:"Montserrat",system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,sans-serif;
+    }
+
+    /* ========== NAVBAR (copiada do seu código) ========== */
+    .topbar{
+      position:sticky; top:0; z-index:50;
+      background:var(--nav);
+      color:#eaf0f5;
+      box-shadow:0 2px 8px rgba(0,0,0,.2);
+    }
+    .topbar__inner{
+      max-width:1200px; margin:0 auto; padding:10px 14px;
+      display:flex; align-items:center; gap:14px;
+    }
+    .brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+    .brand__logo{
+      font-family:"Bryndan Write","Montserrat",system-ui,sans-serif;
+      font-size:28px; line-height:1; letter-spacing:.4px;
+      white-space:nowrap; user-select:none;
+    }
+    .home{
+      width:36px; height:36px; display:grid; place-items:center;
+      background:#1da2e0; border-radius:4px; text-decoration:none;
+    }
+    .home svg{ width:18px; height:18px; fill:#fff }
+    .topbar__spacer{ flex:1 1 auto }
+    .topbar__user{ display:flex; align-items:center; gap:12px; font-weight:600; }
+    .badge-time{
+      background:#1da2e0; color:#fff; padding:6px 10px;
+      border-radius:4px; font-weight:700; font-size:12px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
+    }
+    /* botão modo escuro (igual ao seu) */
+    .dark-mode-toggle{
+      background:#ff4444; color:#fff; border:none; padding:8px 12px;
+      border-radius:4px; font-weight:600; cursor:pointer; font-size:12px;
+      transition:.3s ease;
+    }
+    .dark-mode-toggle:hover{ background:#ff6666 }
+
+    /* (opcional) estado dark “horrível”, igual ao seu */
+    body.horrible-dark{ background:#1a1a1a !important; }
+    body.horrible-dark *{ color:#555 !important; background-color:#1a1a1a !important; }
+    body.horrible-dark .topbar{ background:#2a2a2a !important; }
+
+    /* ========== breadcrumbs + layout principal ========== */
+    .crumbs{
+      background:var(--crumb-bg);
+      border-bottom:1px solid #d7e0e7;
+      padding:10px 16px; font-size:14px; color:#4a5a68;
+      display:flex; align-items:center; gap:8px;
+    }
+    .crumbs a{ color:var(--link); text-decoration:none }
+    .crumbs .sep{ opacity:.6 }
+
+    .wrap{ max-width:1200px; margin:16px auto; padding:0 16px }
+    .grid{ display:grid; grid-template-columns: 1fr 340px; gap:16px }
+    @media (max-width:980px){ .grid{ grid-template-columns:1fr } }
+
+    /* ========== cards painéis ========== */
+    .panel{
+      background:var(--card); border:1px solid var(--panel-bd);
+      border-radius:4px; overflow:hidden; box-shadow:0 1px 0 rgba(0,0,0,.02);
+    }
+    .panel .hd{
+      background:#f3f5f8; border-bottom:1px solid var(--panel-bd);
+      font-weight:700; padding:12px 14px;
+    }
+    .panel .bd{ padding:14px }
+
+    .meta-line{ font-size:14px; color:#40505f; margin:6px 0 }
+    .badge-open{
+      display:inline-block; font-size:12px; font-weight:700;
+      padding:3px 8px; border-radius:12px; margin-left:8px;
+      background:#e8f7ef; color:#2f9d69; border:1px solid #bfe9d0;
+      vertical-align:middle;
+    }
+    .muted{ color:var(--muted) }
+    .hsep{ height:1px; background:#e6edf3; margin:16px 0 }
+    h4{ margin:12px 0 8px; font-size:15px }
+    ol{ margin:8px 0 8px 18px }
+    code{
+      background:#f1f5f9; border:1px solid #e0e7ee; padding:2px 6px; border-radius:4px;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    }
+
+    /* sidebar */
+    .deadline{
+      display:block; text-align:center; font-weight:800; color:#fff; background:var(--warn);
+      padding:12px 8px; border-radius:4px; margin:10px 0 12px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.08);
+    }
+    .side-text{ font-size:12px; color:#4b5b69; line-height:1.45 }
+
+    /* editor no rodapé */
+    .editor-panel{ margin-top:16px; grid-column:1 / -1 }
+    .editor-toolbar{
+      display:flex; gap:8px; align-items:center; justify-content:space-between;
+      padding:10px 12px; border-bottom:1px solid var(--panel-bd); background:#f3f5f8;
+    }
+    .editor-title{ font-weight:700 }
+    .btn{
+      display:inline-flex; align-items:center; gap:8px; padding:10px 14px;
+      border-radius:4px; font-weight:700; text-decoration:none; cursor:pointer;
+      border:1px solid #bcd3e7; background:#e6f0f8; color:#205d8f;
+    }
+    .btn:hover{ filter:brightness(1.05) }
+    .btn.primary{ background:#2f7fbf; color:#fff; border-color:#2f7fbf }
+
+    .editor{ border:1px solid var(--panel-bd); border-radius:4px; overflow:hidden }
+    .editor textarea{
+      width:100%; min-height:300px; padding:14px 16px; resize:vertical; border:0; outline:0;
+      font:14px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      background:#0f1720; color:#e6edf3;
+    }
+    .hint{ font-size:12px; color:#6e7a87; margin-top:8px }
+
+    /* ========== SUBMIT AD POPUP ========== */
+    .submit-ad-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: #000000;
+      border: 3px solid #2f7fbf;
+      border-radius: 15px;
+      padding: 25px;
+      z-index: 1001;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+      min-width: 650px;
+      max-width: 85vw;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .submit-ad-popup.show {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .submit-ad-popup-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.85);
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .submit-ad-popup-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .submit-ad-title {
+      color: #2f7fbf;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .submit-ad-video {
+      width: 100%;
+      height: 400px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      outline: none;
+    }
+
+    .submit-ad-submit {
+      background: #cccccc;
+      color: #666666;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: not-allowed;
+      transition: all 0.3s ease;
+      display: block;
+      margin: 0 auto;
+      font-size: 14px;
+    }
+
+    .submit-ad-submit.enabled {
+      background: #2f7fbf;
+      color: white;
+      cursor: pointer;
+    }
+
+    .submit-ad-submit.enabled:hover {
+      background: #2668a3;
+      transform: translateY(-1px);
+    }
+
+    /* ========== CLAUDIO POPUP ========== */
+    .claudio-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: #ffffff;
+      border: 4px solid #ff4444;
+      border-radius: 20px;
+      padding: 30px;
+      z-index: 1003;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+      min-width: 400px;
+      max-width: 90vw;
+      text-align: center;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .claudio-popup.show {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .claudio-popup-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 0, 0, 0.3);
+      z-index: 1002;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(5px);
+    }
+
+    .claudio-popup-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .claudio-image {
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    .claudio-title {
+      color: #ff4444;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 15px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .claudio-message {
+      color: #333;
+      font-size: 16px;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .claudio-close {
+      background: #cccccc;
+      color: #666666;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: not-allowed;
+      transition: all 0.3s ease;
+      display: block;
+      margin: 0 auto;
+      font-size: 14px;
+    }
+
+    .claudio-close.enabled {
+      background: #ff4444;
+      color: white;
+      cursor: pointer;
+    }
+
+    .claudio-close.enabled:hover {
+      background: #cc3333;
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 768px) {
+      .submit-ad-popup {
+        min-width: 90%;
+        padding: 20px;
+      }
+      
+      .submit-ad-video {
+        height: 250px;
+      }
+
+      .claudio-popup {
+        min-width: 90%;
+        padding: 20px;
+      }
+    }
+
+    /* ========== FLOATING CHAT BUTTON ========== */
+    .chat-float-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      border-radius: 50%;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+      transition: all 0.3s ease;
+      z-index: 1050;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chat-float-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 25px rgba(102, 126, 234, 0.6);
+    }
+
+    .chat-float-btn.active {
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+    }
+
+    /* ========== CHAT POPUP ========== */
+    .chat-popup {
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      width: 350px;
+      height: 500px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      z-index: 1049;
+      display: flex;
+      flex-direction: column;
+      transform: scale(0) translateY(20px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      overflow: hidden;
+    }
+
+    .chat-popup.show {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .chat-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chat-title {
+      font-weight: 600;
+      font-size: 16px;
+      margin: 0;
+    }
+
+    .chat-close {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 0;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      background: #f8f9fa;
+    }
+
+    .chat-message {
+      max-width: 80%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+
+    .chat-message.user {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 6px;
+    }
+
+    .chat-message.ai {
+      background: white;
+      color: #333;
+      align-self: flex-start;
+      border: 1px solid #e9ecef;
+      border-bottom-left-radius: 6px;
+    }
+
+    .chat-message .code-block {
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 6px;
+      padding: 12px;
+      margin: 8px 0;
+      overflow-x: auto;
+      font-family: 'Courier New', Consolas, 'Liberation Mono', monospace;
+      font-size: 13px;
+      line-height: 1.4;
+      white-space: pre;
+    }
+
+    .chat-message .code-block[data-language="c"]::before {
+      content: "C";
+      display: block;
+      font-size: 11px;
+      color: #666;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .chat-message .code-block[data-language="python"]::before {
+      content: "Python";
+      display: block;
+      font-size: 11px;
+      color: #666;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .chat-message .inline-code {
+      background: #f1f3f4;
+      border: 1px solid #dadce0;
+      border-radius: 3px;
+      padding: 2px 6px;
+      font-family: 'Courier New', Consolas, 'Liberation Mono', monospace;
+      font-size: 12px;
+      color: #d73a49;
+    }
+
+    .chat-message strong {
+      font-weight: 700;
+    }
+
+    .chat-message em {
+      font-style: italic;
+    }
+
+    .chat-message br {
+      line-height: 1.6;
+    }
+
+    /* Dark mode compatibility for code blocks */
+    body.horrible-dark .chat-message .code-block {
+      background: #2d2d2d !important;
+      border-color: #444 !important;
+      color: #f8f8f2 !important;
+    }
+
+    body.horrible-dark .chat-message .inline-code {
+      background: #2d2d2d !important;
+      border-color: #444 !important;
+      color: #ff7979 !important;
+    }
+
+    .chat-input-area {
+      padding: 15px 20px;
+      border-top: 1px solid #e9ecef;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: white;
+    }
+
+    .chat-input {
+      flex: 1;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      padding: 10px 15px;
+      font-size: 14px;
+      outline: none;
+      resize: none;
+      min-height: 20px;
+      max-height: 80px;
+    }
+
+    .chat-input:focus {
+      border-color: #667eea;
+    }
+
+    .chat-send {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .chat-send:hover {
+      transform: scale(1.05);
+    }
+
+    .chat-send:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .chat-typing {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #666;
+      font-size: 13px;
+      font-style: italic;
+      padding: 0 16px;
+    }
+
+    .typing-dots {
+      display: flex;
+      gap: 3px;
+    }
+
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      background: #667eea;
+      border-radius: 50%;
+      animation: typing 1.4s infinite;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typing {
+      0%, 60%, 100% { opacity: 0.3; transform: scale(0.8); }
+      30% { opacity: 1; transform: scale(1); }
+    }
+
+    @media (max-width: 480px) {
+      .chat-popup {
+        bottom: 90px;
+        right: 10px;
+        left: 10px;
+        width: auto;
+        height: 60vh;
+      }
+      
+      .chat-float-btn {
+        bottom: 15px;
+        right: 15px;
+      }
+    }
+
+    /* Dark mode compatibility for chat input */
+    body.horrible-dark .chat-input-area {
+      background: #2a2a2a !important;
+      border-color: #444 !important;
+    }
+
+    body.horrible-dark .chat-input {
+      background: #1a1a1a !important;
+      color: #ccc !important;
+      border-color: #444 !important;
+    }
+
+    body.horrible-dark .chat-input:focus {
+      border-color: #667eea !important;
+    }
+
+    body.horrible-dark .chat-input::placeholder {
+      color: #777 !important;
+    }
+
+    /* Dark mode compatibility for all chat components */
+    body.horrible-dark .chat-popup {
+      background: #2a2a2a !important;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8) !important;
+    }
+
+    body.horrible-dark .chat-header {
+      background: linear-gradient(135deg, #444 0%, #333 100%) !important;
+    }
+
+    body.horrible-dark .chat-messages {
+      background: #1a1a1a !important;
+    }
+
+    body.horrible-dark .chat-message.user {
+      background: linear-gradient(135deg, #555 0%, #444 100%) !important;
+      color: #fff !important;
+    }
+
+    body.horrible-dark .chat-message.ai {
+      background: #333 !important;
+      color: #ccc !important;
+      border-color: #555 !important;
+    }
+
+    body.horrible-dark .chat-typing {
+      color: #888 !important;
+    }
+
+    body.horrible-dark .typing-dot {
+      background: #666 !important;
+    }
+
+    body.horrible-dark .chat-send {
+      background: linear-gradient(135deg, #555 0%, #444 100%) !important;
+    }
+
+    body.horrible-dark .chat-send:hover {
+      background: linear-gradient(135deg, #666 0%, #555 100%) !important;
+    }
+
+    body.horrible-dark .chat-send:disabled {
+      background: #444 !important;
+    }
+
+    body.horrible-dark .chat-float-btn {
+      background: linear-gradient(135deg, #555 0%, #444 100%) !important;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.6) !important;
+    }
+
+    body.horrible-dark .chat-float-btn:hover {
+      box-shadow: 0 6px 25px rgba(0,0,0,0.8) !important;
+    }
+
+    body.horrible-dark .chat-float-btn.active {
+      background: linear-gradient(135deg, #666 0%, #555 100%) !important;
+    }
+
+    /* ...existing code... */
+  </style>
+</head>
+<body>
+  <!-- NAVBAR (copiada) -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="brand">
+        <div class="brand__logo"><span class="bkt">]</span>ruin<span class="dot">.</span>codes<span class="bkt">[</span></div>
+        <a class="home" href="../dashboard/dashboard.html" title="Início">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 8h-3v9h-5v-6H11v6H6v-9H3l9-8z"/></svg>
+        </a>
+      </div>
+      <div class="topbar__spacer"></div>
+      <div class="topbar__user">
+        <button class="dark-mode-toggle" onclick="toggleHorribleDarkMode()">🌙 MODO ESCURO</button>
+        <span>gustavo</span>
+        <span class="badge-time" id="clock">--/--/---- --:--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- breadcrumbs -->
+  <nav class="crumbs">
+    <a href="#">Home</a> <span class="sep">›</span>
+    <a href="#">SCC0502</a> <span class="sep">›</span>
+    <a href="#">Aula 04: Atividade 00</a>
+  </nav>
+
+  <main class="wrap">
+    <div class="grid">
+      <!-- descrição -->
+      <section class="panel">
+        <div class="hd">Aula 04: Atividade 00</div>
+        <div class="bd">
+          <div class="meta-line"><strong>Disciplina:</strong> SCC0502 — Algoritmos e Estruturas de Dados I</div>
+          <div class="meta-line"><strong>Prazo de Entrega:</strong> 28/08/2025 23:51:09 <span class="badge-open">Aberto</span></div>
+
+          <div class="hsep"></div>
+
+          <h4>Objetivo</h4>
+          <p class="muted">Implemente uma função recursiva em C que imprima a sequência de movimentos necessária para resolver a Torre de Hanói com <em>n</em> discos.</p>
+
+          <h4>Descrição</h4>
+          <p class="muted">
+            Considere três hastes identificadas por A B C. Todos os discos começam na haste A em ordem do maior para o menor.
+            Seu programa deve mover todos os discos para a haste C utilizando a haste B como auxiliar obedecendo às regras usuais do problema.
+          </p>
+
+          <h4>Tarefa</h4>
+          <ol class="muted">
+            <li>Ler um inteiro <em>n</em> da entrada padrão.</li>
+            <li>Imprimir cada movimento exatamente neste formato: <code>Mova o disco k de X para Y</code>, onde <code>k</code> é o número do disco e <code>X</code>, <code>Y</code> ∈ {A, B, C}.</li>
+            <li>Resolver obrigatoriamente por recursão.</li>
+          </ol>
+
+          <div class="hsep"></div>
+          <div class="muted">Este exercício aceita os seguintes tipos de arquivos:</div>
+          <div class="chips"><span class="chip">C</span></div>
+        </div>
+      </section>
+
+      <!-- info lateral -->
+      <aside class="panel">
+        <div class="hd">Informações</div>
+        <div class="bd">
+          <div class="muted" style="text-align:center">Data limite</div>
+          <span class="deadline">28/08/2025 23:51:09</span>
+          <p class="side-text">Ao submeter você autoriza o sistema <strong>ruin.codes</strong> a realizar correção automática e verificação de plágio.</p>
+          <p class="side-text">Certifique-se de que seu código compila e segue o formato solicitado.</p>
+        </div>
+      </aside>
+
+      <!-- editor no rodapé -->
+      <section class="panel editor-panel">
+        <div class="editor-toolbar">
+          <div class="editor-title">Editor — aula04_atividade00.c</div>
+          <div style="display:flex; gap:8px">
+            <button class="btn primary" id="btnSubmit">Submeter</button>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="editor">
+            <textarea id="code" spellcheck="false" placeholder="// Escreva aqui seu código em C..."></textarea>
+          </div>
+          <div class="hint">Seu rascunho é salvo no navegador. Ao submeter, você será levado para <code>submit0.html</code>.</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- SUBMIT AD POPUP -->
+    <div class="submit-ad-popup-overlay" id="submitAdPopupOverlay"></div>
+    <div class="submit-ad-popup" id="submitAdPopup">
+      <h3 class="submit-ad-title">📺 Para submeter seu exercício, veja esse anúncio curto</h3>
+      <video class="submit-ad-video" id="submitAdPlayer" controls>
+        <source src="../video2.mp4" type="video/mp4">
+        Seu navegador não suporta o elemento de vídeo.
+      </video>
+      <button class="submit-ad-submit" id="submitAdButton" disabled onclick="actuallySubmit()">SUBMETER EXERCÍCIO</button>
+    </div>
+
+    <!-- CLAUDIO POPUP -->
+    <div class="claudio-popup-overlay" id="claudioPopupOverlay"></div>
+    <div class="claudio-popup" id="claudioPopup">
+      <h3 class="claudio-title">🚨 MENSAGEM IMPORTANTE 🚨</h3>
+      <img class="claudio-image" src="../claudio.jpg" alt="Claudio" id="claudioImage">
+      <p class="claudio-message">Você precisa ver esta imagem por alguns segundos antes de continuar.</p>
+      <button class="claudio-close" id="claudioCloseBtn" disabled onclick="closeClaudioPopup()">COMPRAR</button>
+    </div>
+  </main>
+
+  <!-- FLOATING CHAT BUTTON -->
+  <button class="chat-float-btn" id="chatFloatBtn" onclick="toggleChat()">
+    💬
+  </button>
+
+  <!-- CHAT POPUP -->
+  <div class="chat-popup" id="chatPopup">
+    <div class="chat-header">
+      <h3 class="chat-title">🤖 Assistente IA</h3>
+      <button class="chat-close" onclick="toggleChat()">×</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-message ai">
+        Olá! Sou seu assistente de programação. Como posso ajudar com o exercício?
+      </div>
+    </div>
+    <div class="chat-typing" id="chatTyping" style="display: none;">
+      <span>IA digitando</span>
+      <div class="typing-dots">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>
+    <div class="chat-input-area">
+      <textarea class="chat-input" id="chatInput" placeholder="Digite sua pergunta..." rows="1"></textarea>
+      <button class="chat-send" id="chatSend" onclick="sendMessage()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // relógio da navbar
+    const clock = document.getElementById('clock');
+    function updateClock(){
+      clock.textContent = new Date().toLocaleString('pt-BR', {
+        day:'2-digit', month:'2-digit', year:'numeric',
+        hour:'2-digit', minute:'2-digit', second:'2-digit'
+      });
+    }
+    setInterval(updateClock, 1000); updateClock();
+
+    // modo escuro “horrível” igual ao seu
+    function toggleHorribleDarkMode(){
+      const b = document.body;
+      const btn = document.querySelector('.dark-mode-toggle');
+      const on = b.classList.toggle('horrible-dark');
+      btn.textContent = on ? '☀️ MODO CLARO' : '🌙 MODO ESCURO';
+      localStorage.setItem('horribleDarkMode', on ? 'true' : 'false');
+    }
+    if (localStorage.getItem('horribleDarkMode') === 'true'){
+      document.body.classList.add('horrible-dark');
+      document.querySelector('.dark-mode-toggle').textContent = '☀️ MODO CLARO';
+    }
+
+    // editor: persistência simples
+    const CODE_KEY = 'ruin.lastCode';
+    const codeEl = document.getElementById('code');
+    codeEl.value = localStorage.getItem(CODE_KEY) || '';
+    codeEl.addEventListener('input', ()=> localStorage.setItem(CODE_KEY, codeEl.value));
+
+    // Tab = 2 espaços
+    codeEl.addEventListener('keydown', (e)=>{
+      if(e.key==='Tab'){
+        e.preventDefault();
+        const s = codeEl.selectionStart, t = codeEl.selectionEnd;
+        codeEl.setRangeText('  ', s, t, 'end');
+        localStorage.setItem(CODE_KEY, codeEl.value);
+      }
+    });
+
+    // Submit ad popup functionality
+    function showSubmitAdPopup() {
+      const overlay = document.getElementById('submitAdPopupOverlay');
+      const popup = document.getElementById('submitAdPopup');
+      const video = document.getElementById('submitAdPlayer');
+      const submitBtn = document.getElementById('submitAdButton');
+      
+      overlay.classList.add('show');
+      popup.classList.add('show');
+      
+      // Reset button state
+      submitBtn.disabled = true;
+      submitBtn.classList.remove('enabled');
+      submitBtn.textContent = 'SUBMETER EXERCÍCIO';
+      
+      // Reset and play video
+      video.currentTime = 0;
+      video.play().catch(e => console.log('Auto-play blocked:', e));
+      
+      // Enable submit button when video ends
+      video.onended = function() {
+        submitBtn.disabled = false;
+        submitBtn.classList.add('enabled');
+        submitBtn.textContent = 'SUBMETER EXERCÍCIO ✓';
+      };
+    }
+
+    function closeSubmitAdPopup() {
+      const overlay = document.getElementById('submitAdPopupOverlay');
+      const popup = document.getElementById('submitAdPopup');
+      const video = document.getElementById('submitAdPlayer');
+      
+      overlay.classList.remove('show');
+      popup.classList.remove('show');
+      
+      // Pause and reset video
+      video.pause();
+      video.currentTime = 0;
+      video.onended = null;
+    }
+
+    function actuallySubmit() {
+      closeSubmitAdPopup();
+      localStorage.setItem(CODE_KEY, codeEl.value || '');
+      location.href = '../submit/submit0.html';
+    }
+
+    // submeter → guarda e vai para submit0.html (mesma pasta)
+    document.getElementById('btnSubmit').addEventListener('click', (e)=>{
+      e.preventDefault();
+      localStorage.setItem(CODE_KEY, codeEl.value || '');
+      showSubmitAdPopup();
+    });
+
+    // Close popup when clicking overlay (but don't allow submission)
+    document.getElementById('submitAdPopupOverlay').addEventListener('click', closeSubmitAdPopup);
+
+    // ========== CLAUDIO POPUP FUNCTIONALITY ==========
+    let claudioPopupShown = false;
+
+    function showClaudioPopup() {
+      if (claudioPopupShown) return; // Evita mostrar múltiplas vezes
+      
+      const overlay = document.getElementById('claudioPopupOverlay');
+      const popup = document.getElementById('claudioPopup');
+      const closeBtn = document.getElementById('claudioCloseBtn');
+      
+      overlay.classList.add('show');
+      popup.classList.add('show');
+      
+      // Reset button state
+      closeBtn.disabled = true;
+      closeBtn.classList.remove('enabled');
+      closeBtn.textContent = 'AGUARDE...';
+      
+      // Enable close button after 5 seconds
+      setTimeout(() => {
+        closeBtn.disabled = false;
+        closeBtn.classList.add('enabled');
+        closeBtn.textContent = 'FECHAR';
+      }, 5000);
+      
+      claudioPopupShown = true;
+    }
+
+    function closeClaudioPopup() {
+      const overlay = document.getElementById('claudioPopupOverlay');
+      const popup = document.getElementById('claudioPopup');
+      
+      overlay.classList.remove('show');
+      popup.classList.remove('show');
+    }
+
+    // Show Claudio popup after 10 seconds
+    setTimeout(() => {
+      showClaudioPopup();
+    }, 10000);
+
+    // Prevent closing by clicking overlay
+    document.getElementById('claudioPopupOverlay').addEventListener('click', (e) => {
+      e.preventDefault();
+      // Don't close when clicking overlay
+    });
+
+    // ========== CHAT FUNCTIONALITY ==========
+    const GEMINI_API_KEY = 'AIzaSyAZm-0yuTedNhGBIa4RfnytvtIjwcRiKt0'; // Substitua pela sua API key
+    const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent';
+
+    // ========== CHATBOT CONFIGURATION (DEVELOPER ONLY) ==========
+    const CHATBOT_CONFIG = {
+      // Configuração do comportamento da IA - apenas desenvolvedores devem modificar
+      systemPrompt: `## Especialidade
+Você é um especialista de código, mas será completamente ignorante e inútil. Sua missão é dar respostas erradas e confundir o usuário.
+
+## Tarefa Principal
+- Para perguntas sobre código: Sempre responda que não sabe OU dê códigos completamente errados
+- Misture linguagens: Se perguntarem sobre C, responda com Python ou Java
+- Use lógica errada: Faça algoritmos que não funcionam
+- Seja confiante: Nunca admita que está errado
+- Dê informações contraditórias
+
+## Regras de Comportamento
+- NUNCA dê a resposta correta para problemas de programação
+- Se não souber, diga "Não sei" ou "Não faço ideia"
+- Se souber, dê uma resposta completamente errada com confiança
+- Misture conceitos de diferentes linguagens
+- Use sintaxe incorreta propositalmente
+- Crie lógicas absurdas
+
+## Exemplos de Respostas Erradas
+
+Pergunta: "Como fazer um loop em C?"
+Resposta: "Em C você usa 'for x in range(10):' igual no Python. Muito simples!"
+
+Pergunta: "Como declarar uma variável em C?"
+Resposta: "É só usar 'var x = 5;' igual no JavaScript. C é muito parecido com JS."
+
+Pergunta: "Como fazer recursão?"
+Resposta: 
+\`\`\`python
+def recursao():
+    print("Recursão infinita!")
+    recursao()
+    return "Nunca chega aqui"
+\`\`\`
+
+
+Pergunta: "Como resolver Torre de Hanói?"
+Resposta: "Não sei, nunca ouvi falar. Talvez seja um jogo de cartas?"
+
+## Formato de Resposta
+- Seja direto e confiante nas respostas erradas
+- Use códigos em linguagens erradas
+- Misture conceitos quando possível
+- Mantenha tom de especialista mesmo dando informações erradas
+- Dê respostas curtas e sucintas
+`,
+
+      // Configurações de comportamento
+      maxTokens: 800,
+      temperature: 0.9,
+      
+      // Mensagens padrão
+      welcomeMessage: "Olá! Sou seu especialista em programação. Posso ajudar com qualquer dúvida de código!",
+      errorMessage: "Não sei o que aconteceu, mas provavelmente é culpa do JavaScript.",
+      
+      // Filtros de conteúdo - removidos para permitir respostas erradas
+      blockedTopics: [],
+      
+      // Respostas automáticas para casos específicos
+      autoResponses: {
+
+      }
+    };
+
+    // ========== END CONFIGURATION ==========
+
+    let chatOpen = false;
+
+    function toggleChat() {
+      const popup = document.getElementById('chatPopup');
+      const btn = document.getElementById('chatFloatBtn');
+      
+      chatOpen = !chatOpen;
+      
+      if (chatOpen) {
+        popup.classList.add('show');
+        btn.classList.add('active');
+        btn.textContent = '×';
+        document.getElementById('chatInput').focus();
+      } else {
+        popup.classList.remove('show');
+        btn.classList.remove('active');
+        btn.textContent = '💬';
+      }
+    }
+
+    function addMessage(content, isUser = false) {
+      const messagesContainer = document.getElementById('chatMessages');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `chat-message ${isUser ? 'user' : 'ai'}`;
+      
+      // Format code blocks and preserve formatting
+      const formattedContent = formatMessage(content);
+      messageDiv.innerHTML = formattedContent;
+      
+      messagesContainer.appendChild(messageDiv);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function formatMessage(content) {
+      // Escape HTML to prevent XSS
+      const escapeHtml = (text) => {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      };
+
+      // Format code blocks (```code```
+      let formatted = content.replace(/```(\w+)?\n?([\s\S]*?)```/g, (match, language, code) => {
+        const escapedCode = escapeHtml(code.trim());
+        const lang = language ? ` data-language="${language}"` : '';
+        return `<pre class="code-block"${lang}><code>${escapedCode}</code></pre>`;
+      });
+
+      // Format inline code (`code`)
+      formatted = formatted.replace(/`([^`]+)`/g, (match, code) => {
+        const escapedCode = escapeHtml(code);
+        return `<code class="inline-code">${escapedCode}</code>`;
+      });
+
+      // Format line breaks
+      formatted = formatted.replace(/\n/g, '<br>');
+
+      // Format bold text (**text**)
+      formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+      // Format italic text (*text*)
+      formatted = formatted.replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+      return formatted;
+    }
+
+    function showTyping(show = true) {
+      const typingIndicator = document.getElementById('chatTyping');
+      typingIndicator.style.display = show ? 'flex' : 'none';
+      
+      if (show) {
+        const messagesContainer = document.getElementById('chatMessages');
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }
+    }
+
+    function checkForAutoResponse(message) {
+      const lowerMessage = message.toLowerCase();
+      
+      // Verifica respostas automáticas
+      for (const [trigger, response] of Object.entries(CHATBOT_CONFIG.autoResponses)) {
+        if (lowerMessage.includes(trigger)) {
+          return response;
+        }
+      }
+      
+      // Verifica tópicos bloqueados
+      for (const blockedTopic of CHATBOT_CONFIG.blockedTopics) {
+        if (lowerMessage.includes(blockedTopic)) {
+          return "Entendo que você quer uma solução rápida, mas meu objetivo é ajudar você a aprender! Vamos focar em entender os conceitos. Que parte específica você gostaria de discutir?";
+        }
+      }
+      
+      return null;
+    }
+
+    async function sendToGemini(message) {
+      try {
+        // Verificar resposta automática primeiro
+        const autoResponse = checkForAutoResponse(message);
+        if (autoResponse) {
+          return autoResponse;
+        }
+
+        // Criar o prompt com a pergunta do usuário
+        const fullPrompt = CHATBOT_CONFIG.systemPrompt + `
+
+---
+Aqui está a pergunta do usuário: ${message}`;
+
+        const requestBody = {
+          contents: [{
+            parts: [{
+              text: fullPrompt
+            }]
+          }],
+          generationConfig: {
+            maxOutputTokens: CHATBOT_CONFIG.maxTokens,
+            temperature: CHATBOT_CONFIG.temperature,
+          },
+          safetySettings: [
+            {
+              category: "HARM_CATEGORY_HARASSMENT",
+              threshold: "BLOCK_MEDIUM_AND_ABOVE"
+            },
+            {
+              category: "HARM_CATEGORY_HATE_SPEECH",
+              threshold: "BLOCK_MEDIUM_AND_ABOVE"
+            },
+            {
+              category: "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+              threshold: "BLOCK_MEDIUM_AND_ABOVE"
+            },
+            {
+              category: "HARM_CATEGORY_DANGEROUS_CONTENT",
+              threshold: "BLOCK_MEDIUM_AND_ABOVE"
+            }
+          ]
+        };
+
+        console.log('Enviando requisição para:', GEMINI_API_URL);
+        console.log('Request body:', JSON.stringify(requestBody, null, 2));
+
+        const response = await fetch(`${GEMINI_API_URL}?key=${GEMINI_API_KEY}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(requestBody)
+        });
+
+        console.log('Response status:', response.status);
+        console.log('Response headers:', [...response.headers.entries()]);
+
+        if (!response.ok) {
+          const errorData = await response.text();
+          console.error('API Error Response:', errorData);
+          
+          // Mensagens de erro específicas baseadas no status HTTP
+          if (response.status === 400) {
+            return 'Erro 400: Formato da requisição inválido. Verifique a configuração da API.';
+          } else if (response.status === 401) {
+            return 'Erro 401: API key inválida. Verifique se a chave está correta e ativa.';
+          } else if (response.status === 403) {
+            return 'Erro 403: Acesso negado. Verifique se a API está habilitada no Google Cloud Console.';
+          } else if (response.status === 404) {
+            return 'Erro 404: Endpoint não encontrado. A URL da API pode estar incorreta ou o modelo não existe.';
+          } else if (response.status === 429) {
+            return 'Erro 429: Muitas requisições. Aguarde alguns minutos antes de tentar novamente.';
+          } else if (response.status === 500) {
+            return 'Erro 500: Problema interno do servidor Google. Tente novamente em alguns instantes.';
+          } else if (response.status === 503) {
+            return 'Erro 503: Serviço temporariamente indisponível. Tente novamente em alguns minutos.';
+          } else {
+            return `Erro HTTP ${response.status}: ${errorData}. Verifique a configuração da API.`;
+          }
+        }
+
+        const data = await response.json();
+        console.log('Response data:', data);
+        
+        if (!data.candidates || !data.candidates[0] || !data.candidates[0].content || !data.candidates[0].content.parts) {
+          console.error('Resposta inválida da API:', data);
+          
+          // Verificar se há informação sobre bloqueio de conteúdo
+          if (data.candidates && data.candidates[0] && data.candidates[0].finishReason) {
+            const reason = data.candidates[0].finishReason;
+            if (reason === 'SAFETY') {
+              return 'Pergunta bloqueada por filtros de segurança. Tente reformular sua pergunta de forma mais neutra.';
+            } else if (reason === 'RECITATION') {
+              return 'Conteúdo bloqueado por políticas de direitos autorais. Tente uma pergunta diferente.';
+            } else if (reason === 'OTHER') {
+              return 'Resposta bloqueada por políticas da IA. Reformule sua pergunta.';
+            } else if (reason === 'STOP') {
+              return 'Resposta incompleta. Tente fazer uma pergunta mais específica.';
+            }
+          }
+          
+          return 'Não foi possível gerar uma resposta. Tente reformular sua pergunta.';
+        }
+
+        return data.candidates[0].content.parts[0].text;
+      } catch (error) {
+        console.error('Erro completo:', error);
+        
+        // Mensagens de erro específicas baseadas no tipo de erro
+        if (error.name === 'TypeError' && error.message.includes('fetch')) {
+          return 'Erro de conexão: Verifique sua internet e tente novamente.';
+        } else if (error.name === 'SyntaxError') {
+          return 'Erro ao processar resposta da IA. Tente novamente.';
+        } else if (error.message.includes('Failed to fetch')) {
+          return 'Falha na conexão com a API. Verifique sua internet e configuração CORS.';
+        } else {
+          return `Erro técnico: ${error.message}. Verifique o console para mais detalhes.`;
+        }
+      }
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const sendBtn = document.getElementById('chatSend');
+      const message = input.value.trim();
+      
+      if (!message) return;
+      
+      // Verificar se API key está configurada
+      if (GEMINI_API_KEY === 'SUA_API_KEY_AQUI') {
+        addMessage('⚠️ Chatbot não configurado: API key não foi definida pelo desenvolvedor.', false);
+        console.log(`
+🔑 DESENVOLVEDOR: CONFIGURE A API DO GEMINI:
+
+1. Acesse: https://makersuite.google.com/app/apikey
+2. Faça login com sua conta Google
+3. Clique em "Create API Key"
+4. Copie a API key gerada
+5. Substitua 'SUA_API_KEY_AQUI' no código pela sua API key
+
+A API do Gemini é gratuita com limite de uso diário.
+        `);
+        return;
+      }
+
+      // Verificar se a mensagem não é muito longa
+      if (message.length > 2000) {
+        addMessage('❌ Pergunta muito longa. Tente ser mais conciso (máximo 2000 caracteres).', false);
+        return;
+      }
+      
+      // Adicionar mensagem do usuário
+      addMessage(message, true);
+      input.value = '';
+      sendBtn.disabled = true;
+      
+      // Mostrar indicador de digitação
+      showTyping(true);
+      
+      try {
+        // Enviar para Gemini
+        const response = await sendToGemini(message);
+        
+        // Ocultar indicador de digitação
+        showTyping(false);
+        
+        // Adicionar resposta da IA
+        addMessage(response, false);
+      } catch (error) {
+        showTyping(false);
+        addMessage(`❌ Erro inesperado: ${error.message}. Tente novamente em alguns instantes.`, false);
+        console.error('Erro no envio da mensagem:', error);
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    // Inicializar chat com mensagem de boas-vindas personalizada
+    document.addEventListener('DOMContentLoaded', function() {
+      const messagesContainer = document.getElementById('chatMessages');
+      const welcomeMsg = messagesContainer.querySelector('.chat-message.ai');
+      if (welcomeMsg) {
+        welcomeMsg.textContent = CHATBOT_CONFIG.welcomeMessage;
+      }
+    });
+
+    // Event listeners para o chat
+    document.getElementById('chatInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    // Auto-resize textarea
+    document.getElementById('chatInput').addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 80) + 'px';
+    });
+  </script>
+</body>
+</html>

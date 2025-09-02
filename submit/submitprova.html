@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ruin.codes</title>
+
+  <!-- Montserrat -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Bryndan Write (esta página está em /dashboard → volta 1 nível) */
+    @font-face{
+      font-family:"Bryndan Write";
+      src:url("../fonts/\ BryndanWrite-Regular.ttf") format("truetype");
+      font-weight:400; font-style:normal; font-display:swap;
+    }
+
+    :root{
+      --nav:#2f3e4c;
+      --bg:#e7eaee;
+      --card:#fff;
+      --border:#d4d9df;
+      --text:#2a333c;
+      --muted:#6f7a86;
+      --link:#2f7fbf;
+
+      --tile-blue:#2d7dbf;
+      --tile-green:#2da05f;
+      --tile-red:#c0392b;
+      --tile-dark:#2f3e4c;
+      --badge:#eef2f7;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:var(--bg); color:var(--text);
+      font-family:"Montserrat",system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,sans-serif;
+    }
+
+    /* ===== NAVBAR (igual à sua) ===== */
+    .topbar{
+      position:sticky; top:0; z-index:50;
+      background:var(--nav); color:#eaf0f5; box-shadow:0 2px 8px rgba(0,0,0,.2);
+    }
+    .topbar__inner{
+      max-width:1200px; margin:0 auto; padding:10px 14px;
+      display:flex; align-items:center; gap:14px;
+    }
+    .brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+    .brand__logo{
+      font-family:"Bryndan Write","Montserrat",system-ui,sans-serif;
+      font-size:28px; line-height:1; letter-spacing:.4px; white-space:nowrap; user-select:none;
+    }
+    .home{
+      width:36px; height:36px; display:grid; place-items:center;
+      background:#1da2e0; border-radius:4px; text-decoration:none;
+    }
+    .home svg{ width:18px; height:18px; fill:#fff }
+    .topbar__spacer{ flex:1 1 auto }
+    .topbar__user{ display:flex; align-items:center; gap:12px; font-weight:600; }
+    .badge-time{
+      background:#1da2e0; color:#fff; padding:6px 10px;
+      border-radius:4px; font-weight:700; font-size:12px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
+    }
+    .dark-mode-toggle{
+      background:#ff4444; color:#fff; border:none; padding:8px 12px;
+      border-radius:4px; font-weight:600; cursor:pointer; font-size:12px; transition:.3s ease;
+    }
+    .dark-mode-toggle:hover{ background:#ff6666 }
+
+    /* ===== Conteúdo ===== */
+    .wrap{ max-width:1200px; margin:16px auto 40px; padding:0 16px }
+    .card{
+      background:var(--card); border:1px solid var(--border); border-radius:4px; overflow:hidden;
+    }
+    .card__hd{ background:#f3f5f8; border-bottom:1px solid var(--border); padding:10px 12px; font-weight:700; }
+    .card__bd{ padding:12px }
+
+    /* bloco geral */
+    .info-grid{
+      display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:14px; margin:12px 0;
+    }
+    @media (max-width: 900px){ .info-grid{ grid-template-columns:1fr 1fr } }
+    @media (max-width: 520px){ .info-grid{ grid-template-columns:1fr } }
+
+    .tile{
+      color:#fff; border-radius:4px; padding:18px 16px; position:relative; overflow:hidden;
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+    }
+    .tile small{ opacity:.85; font-weight:700; text-transform:uppercase; letter-spacing:.06em }
+    .tile .big{ font-size:34px; font-weight:800; line-height:1 }
+    .tile.blue{ background:var(--tile-blue) }
+    .tile.green{ background:var(--tile-green) }
+    .tile.red{ background:var(--tile-red) }
+    .tile.dark{ background:var(--tile-dark) }
+
+    .badge{
+      display:inline-block; font-size:12px; padding:3px 8px; border-radius:12px;
+      background:var(--badge); color:#5b4c3f; border:1px solid var(--border);
+    }
+    
+    .plagiado{
+      display: flex; font-size:15px; padding:3px 8px; border-radius:12px;
+      background: rgba(248, 106, 106, 0.473); color:#5b4c3f; border:1px solid rgb(66, 4, 4); width: 30%; margin: 20px 0px;
+    }
+
+
+    /* tabela de casos */
+    table{ width:100%; border-collapse:collapse }
+    thead th{
+      text-align:left; font-weight:700; font-size:14px; color:#4b5662;
+      padding:10px 12px; border-bottom:1px solid var(--border);
+    }
+    tbody td{ padding:10px 12px; border-bottom:1px solid var(--border); font-size:14px }
+    .status-badge{
+      display:inline-block; padding:6px 10px; border-radius:6px; font-weight:800; font-size:12px; color:#fff;
+      background:#c0392b;
+    }
+
+    /* chips de detalhes */
+    .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+    .chip{
+      background:#f2f5f8; border:1px solid var(--border); color:#394957;
+      padding:6px 10px; font-weight:700; font-size:12px; border-radius:6px;
+    }
+
+    /* popup */
+    .overlay{
+      position:fixed; inset:0; background:rgba(0,0,0,.65);
+      display:none; align-items:center; justify-content:center; z-index:1000;
+    }
+    .overlay.show{ display:flex }
+    .popup{
+      width:min(560px, 92vw); background:#131a22; color:#f6f9fc; border:2px solid #ff5a5a;
+      border-radius:12px; padding:22px; box-shadow:0 20px 60px rgba(0,0,0,.5);
+      text-align:center;
+    }
+    .popup h2{ margin:0 0 8px; font-size:24px }
+    .popup p{ margin:8px 0 16px; color:#e8eef5 }
+    .popup .btn{
+      background:#ff5a5a; color:#fff; border:0; padding:10px 16px; border-radius:8px;
+      font-weight:800; cursor:pointer;
+    }
+    .popup .btn:hover{ filter:brightness(1.05) }
+
+    /* dark "horrível", se quiser manter coerência */
+    body.horrible-dark{ background:#1a1a1a !important; }
+    body.horrible-dark *{ color:#555 !important; background-color:#1a1a1a !important; }
+    body.horrible-dark .topbar{ background:#2a2a2a !important; }
+    body.horrible-dark .card__hd{ background:#2a2a2a !important; }
+
+    /* Fix specific elements in dark mode only */
+    body.horrible-dark .tile *{ color:#fff !important; }
+    body.horrible-dark .popup *{ color:#f6f9fc !important; }
+    body.horrible-dark .popup h2{ color:#f6f9fc !important; }
+    body.horrible-dark .popup p{ color:#e8eef5 !important; }
+    body.horrible-dark .topbar *{ color:#eaf0f5 !important; }
+    body.horrible-dark .status-badge{ color:#fff !important; }
+    body.horrible-dark .modal-title{ color:#e9eef2 !important; }
+    body.horrible-dark .modal-body strong{ color:#e9eef2 !important; }
+    body.horrible-dark .modal-body p{ color:#b8c6cf !important; }
+    body.horrible-dark .close{ color:#b8c6cf !important; }
+    body.horrible-dark .close:hover{ color:#e9eef2 !important; }
+
+    /* ========== MODAL TERMOS DE USO ========== */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(1px);
+    }
+
+    .modal-dialog {
+      position: relative;
+      margin: 5% auto;
+      max-width: 700px;
+      width: 90%;
+      background-color: #1c2a3a;
+      color: var(--muted);
+      border-radius: 4px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.5);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      background-color: #131d29;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: #e9eef2;
+    }
+
+    .close {
+      padding: 0 4px;
+      border: none;
+      background: transparent;
+      color: #b8c6cf;
+      font-size: 28px;
+      font-weight: 400;
+      line-height: 1;
+      opacity: 0.8;
+      cursor: pointer;
+      transition: .15s;
+    }
+
+    .close:hover {
+      opacity: 1;
+      color: #e9eef2;
+    }
+
+    .modal-body {
+      padding: 20px;
+      line-height: 1.6;
+      max-height: 65vh;
+      overflow-y: auto;
+    }
+    .modal-body strong {
+      color: #e9eef2;
+      font-weight: 600;
+      display: block;
+      margin-top: 16px;
+    }
+    .modal-body p, .modal-body ul {
+      margin-top: 6px;
+      margin-bottom: 12px;
+      color: #b8c6cf;
+    }
+    .modal-body ul {
+      padding-left: 20px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 12px 20px;
+      background-color: #131d29;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .modal-footer button {
+      padding: 10px 24px;
+      border: 1px solid #2a6a9b;
+      border-radius: 3px;
+      background-color: #337ab7;
+      color: #fff;
+      font-family: "Montserrat", sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: .05em;
+      cursor: pointer;
+      transition: .15s;
+    }
+
+    .modal-footer button:hover {
+      background-color: #286090;
+      border-color: #204d74;
+    }
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="brand">
+        <div class="brand__logo"><span class="bkt">]</span>ruin<span class="dot">.</span>codes<span class="bkt">[</span></div>
+        <a class="home" href="../dashboard/dashboard.html" title="Início">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 8h-3v9h-5v-6H11v6H6v-9H3l9-8z"/></svg>
+        </a>
+      </div>
+      <div class="topbar__spacer"></div>
+      <div class="topbar__user">
+        <button class="dark-mode-toggle" onclick="toggleHorribleDarkMode()">🌙 MODO ESCURO</button>
+        <span>gustavo</span>
+        <span class="badge-time" id="clock">--/--/---- --:--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Informações Gerais -->
+    <section class="card">
+      <div class="card__hd">Informações Gerais</div>
+      <div class="card__bd">
+        <div class="muted" style="font-size:13px; line-height:1.5">
+          Submetido por: <strong>gustavo</strong> · Data: <span id="dt"></span><br>
+          Mensagem da Compilação: <span class="badge">Compilado com Sucesso</span>
+        </div>
+
+        <div class="info-grid">
+          <!-- STATUS (pedido) -->
+          <div class="tile red">
+            <div>
+              <small>status</small>
+              <div class="big">🚨 PLÁGIO DETECTADO</div>
+            </div>
+          </div>
+
+          <div class="tile green">
+            <div>
+              <small>compilado</small>
+              <div class="big">Sim</div>
+            </div>
+          </div>
+
+          <div class="tile red">
+            <div>
+              <small>casos corretos</small>
+              <div class="big">0/5</div>
+            </div>
+          </div>
+
+          <div class="tile dark">
+            <div>
+              <small>pontuação</small>
+              <div class="big">0.00</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="badge" style="display:inline-block">Sua entrega coincidiu com envios de outras pessoas. Análise automática marcou como plágio.</div>
+
+        <div class="plagiado"> Trecho de código detectado: int main()</div>
+      </div>
+    </section>
+
+    <!-- Resultado dos Casos -->
+    <section class="card" style="margin-top:16px">
+      <div class="card__hd">Resultado dos Casos</div>
+      <div class="card__bd">
+        <table aria-label="Resultado dos Casos">
+          <thead>
+            <tr>
+              <th style="width:12%">Caso</th>
+              <th style="width:14%">Status</th>
+              <th style="width:14%">Tempo de CPU</th>
+              <th>Mensagem</th>
+            </tr>
+          </thead>
+          <tbody id="cases">
+            <!-- preenchido pelo script -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Detalhes / Chips -->
+    <section class="card" style="margin-top:16px">
+      <div class="card__hd">Detalhes dos Casos de Teste</div>
+      <div class="card__bd">
+        <div class="chips">
+          <span class="chip">✖ Caso 1</span>
+          <span class="chip">✖ Caso 2</span>
+          <span class="chip">✖ Caso 3</span>
+          <span class="chip">✖ Caso 4</span>
+          <span class="chip">✖ Caso 5</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- POPUP: matrícula cancelada -->
+  <div class="overlay" id="banOverlay">
+    <div class="popup">
+      <h2>🚨 MATRÍCULA USP CANCELADA</h2>
+      <p>Nosso sistema detectou uso de código não original/compartilhado.<br>
+      Você aceitou essa penalidade nos <a href="#" style="color:#8ec7ff" id="openTermsFromPopup">Termos de Uso</a>.</p>
+      <button class="btn" id="closeBan">Entendi</button>
+    </div>
+  </div>
+
+  <!-- Modal Termos de Uso -->
+  <div id="modalTerms" class="modal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <button type="button" class="close" id="closeTerms">&times;</button>
+          <h4 class="modal-title">Termos de Uso</h4>
+        </div>
+        <div class="modal-body">
+          <strong>Esta política é aplicada a todas as páginas hospedadas no domínio ruin.codes.</strong>
+          <p>Ao continuar navegando por estas páginas, você automaticamente concorda com as disposições listadas a seguir.</p>
+
+          <strong>Registros de visitação:</strong>
+          <p>No ruin.codes, coletamos absolutamente tudo sobre você: cliques, tempo de procrastinação, músicas que você ouve no Spotify e até quanto leite tem na sua geladeira. Esses dados são usados para nada, porque não sabemos o que estamos fazendo.</p>
+
+          <strong>Da alma do usuário:</strong>
+          <p>Ao aceitar estes termos, você concorda que sua alma será vendida à USP, que está precisando de verba para comprar café e toner para impressora. Em caso de inadimplência, sua alma será leiloada no Mercado Livre.</p>
+
+          <strong>Do teor dos programas submetidos:</strong>
+          <p>Você se compromete a não enviar vírus, worms, trojans ou código que funcione de primeira. Submissões que compilarem de primeira serão automaticamente reprovadas.</p>
+
+          <strong>Privacidade dos dados de programas e resultados:</strong>
+          <p>Seus programas não serão usados por ninguém, porque são ruins. No entanto, podemos exibir seus erros em uma live de stand-up comedy.</p>
+
+          <strong>Sobre correção automática e matrícula na USP:</strong>
+          <ul>
+            <li>Se o código rodar de primeira, sua matrícula na USP será automaticamente cancelada, pois é considerado <em>milagre acadêmico</em>.</li>
+            <li>Se for detectado plágio, sua matrícula também será cancelada, e seu nome poderá aparecer na lista de "exemplos negativos" da Semana da Computação.</li>
+          </ul>
+
+          <strong>Sobre verificação de plágio:</strong>
+          <p>Seu código será comparado com outros igualmente ruins. Se forem iguais, você será acusado de plágio. Se for diferente, você será acusado de inventar moda.</p>
+
+          <strong>Política de cookies:</strong>
+          <p>O ruin.codes não usa cookies digitais. Usamos cookies de padaria, que são comidos pela equipe antes de chegar até você.</p>
+
+          <strong>Segurança das informações:</strong>
+          <p>Não temos.</p>
+
+          <strong>Alterações:</strong>
+          <p>Estes termos podem mudar a qualquer momento, geralmente quando alguém da equipe entediado resolve brincar no editor.</p>
+
+          <strong>Questões legais:</strong>
+          <p>Qualquer conflito será resolvido em uma partida de truco, em São Carlos – desde que tragam baralho e cerveja.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" id="closeTermsFooter">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // relógio (igual ao painel)
+    const clock = document.getElementById('clock');
+    function updateClock(){
+      clock.textContent = new Date().toLocaleString('pt-BR', {
+        day:'2-digit', month:'2-digit', year:'numeric',
+        hour:'2-digit', minute:'2-digit', second:'2-digit'
+      });
+    }
+    setInterval(updateClock, 1000); updateClock();
+
+    // data submetida
+    document.getElementById('dt').textContent =
+      new Date().toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+
+    // tabela de casos (fake)
+    const tbody = document.getElementById('cases');
+    for(let i=1;i<=5;i++){
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>Caso ${i}</td>
+        <td><span class="status-badge">Incorreto</span></td>
+        <td>0.001${i} s</td>
+        <td>Semelhança substancial com submissões de outros usuários.</td>`;
+      tbody.appendChild(tr);
+    }
+
+    // popup abre ao carregar
+    const overlay = document.getElementById('banOverlay');
+    overlay.classList.add('show');
+    document.getElementById('closeBan').addEventListener('click', ()=> overlay.classList.remove('show'));
+    overlay.addEventListener('click', (e)=>{ if(e.target===overlay) overlay.classList.remove('show'); });
+
+    // modo escuro "horrível", se quiser compatível com seu resto do site
+    function toggleHorribleDarkMode(){
+      const b = document.body;
+      const on = b.classList.toggle('horrible-dark');
+      document.querySelector('.dark-mode-toggle').textContent = on ? '☀️ MODO CLARO' : '🌙 MODO ESCURO';
+      localStorage.setItem('horribleDarkMode', on ? 'true' : 'false');
+    }
+    if (localStorage.getItem('horribleDarkMode') === 'true'){
+      document.body.classList.add('horrible-dark');
+      document.querySelector('.dark-mode-toggle').textContent = '☀️ MODO CLARO';
+    }
+
+    // ========== TERMOS DE USO MODAL ==========
+    const modalTerms = document.getElementById("modalTerms");
+    const openTermsFromPopup = document.getElementById("openTermsFromPopup");
+    const closeTermsBtn = document.getElementById("closeTerms");
+    const closeTermsFooter = document.getElementById("closeTermsFooter");
+
+    // Função para abrir o modal
+    openTermsFromPopup.addEventListener("click", (event) => {
+      event.preventDefault();
+      modalTerms.style.display = "block";
+    });
+
+    // Função para fechar o modal (pelo 'X')
+    closeTermsBtn.addEventListener("click", () => {
+      modalTerms.style.display = "none";
+    });
+
+    // Função para fechar o modal (pelo botão no rodapé)
+    closeTermsFooter.addEventListener("click", () => {
+      modalTerms.style.display = "none";
+    });
+
+    // Função para fechar o modal clicando fora dele (no fundo escuro)
+    window.addEventListener("click", (event) => {
+      if (event.target == modalTerms) {
+        modalTerms.style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>

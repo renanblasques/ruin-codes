@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ruin.codes</title>
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===== Fonte Bryndan Write (local, volta 1 nível) ===== */
+    @font-face{
+      font-family: "Bryndan Write";
+      src: url("../fonts/BryndanWrite-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root{
+      --bg-url: url("../images/fotousp.jpeg"); /* <-- Corrigido o caminho */
+      --panel-bg: rgba(19,29,41,.75);
+      --text: #e9eef2;
+      --muted: #b8c6cf;
+      --link: #66a9d8;
+      --line: rgba(255,255,255,.25);
+      --input-bg: rgba(255,255,255,.06);
+      --input-bd: rgba(255,255,255,.3);
+      --btn-bd: rgba(255,255,255,.6);
+      --btn-bg: rgba(255,255,255,.12);
+      --btn-bg-hover: rgba(255,255,255,.18);
+      --error: #ff6961;
+      --success: #28a745;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:"Montserrat",system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,sans-serif;
+      color:var(--text); background:#0f1822;
+    }
+
+    .page{min-height:100vh;display:flex;align-items:stretch;overflow:hidden;}
+    .hero{
+      position:relative;flex:1 1 auto;
+      background-image:
+        linear-gradient(to right, rgba(8,13,20,.85) 0%, rgba(8,13,20,.65) 45%, rgba(8,13,20,.25) 75%, rgba(8,13,20,0) 100%),
+        var(--bg-url);
+      background-size:cover;background-position:center;
+    }
+    .hero::after{
+      content:"";position:absolute;inset:0;
+      background-image:radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size:2px 2px;opacity:.5;pointer-events:none;
+    }
+    .hero__content{position:relative;max-width:640px;padding:10vh 6vw;}
+
+    /* ======== MARCA (Copiado de index.html) ======== */
+    .brand{
+      display:inline-block; margin:0 0 18px;
+      font-family: "Bryndan Write", "Montserrat", system-ui, sans-serif;
+      font-weight: 400; font-size: clamp(32px, 4.2vw, 48px);
+      line-height: 1; letter-spacing: .5px;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,.35));
+      user-select: none; white-space: nowrap;
+    }
+    .brand .bkt{ color:#f0f4f8; opacity:.95 }
+    .brand .run{ color:#f0f4f8 }
+    .brand .dot{ color:#f0f4f8; opacity:.95 }
+    .brand .codes{ color:#d1d8de }
+
+    .hero__content p{
+      margin:0 0 16px;line-height:1.55;color:var(--muted);
+      font-weight:400;font-size:clamp(14px,1.6vw,18px);
+      text-shadow:0 1px 2px rgba(0,0,0,.35);
+    }
+    .hero__content a{color:var(--link);text-decoration:none}
+    .hero__content a:hover{text-decoration:underline}
+
+    .panel{
+      width:clamp(320px,32vw,420px);
+      background:var(--panel-bg);
+      backdrop-filter:blur(2px) saturate(120%);
+      -webkit-backdrop-filter:blur(2px) saturate(120%);
+      display:flex;align-items:stretch;
+      box-shadow:-6px 0 18px rgba(0,0,0,.35);
+      position:relative;
+    }
+    .panel::before{
+      content:"";position:absolute;inset:-18px -18px auto auto;
+      width:36px;height:36px;background:transparent;border-top-right-radius:14px;
+      box-shadow:10px -10px 0 0 #0f1822;opacity:.5;pointer-events:none;
+    }
+    .panel__inner{width:100%;padding:36px 28px 28px;display:flex;flex-direction:column;gap:12px;}
+
+    .section-title{margin:2px 0 2px;font-size:20px;font-weight:600;color:#dce5ec;}
+    .label{display:block;font-size:14px}
+    .input{
+      display:block;width:100%;margin-top:10px;padding:12px 14px;
+      border:1px solid var(--input-bd);background:var(--input-bg);color:#f2f6f9;
+      border-radius:2px;outline:none;transition:border-color .12s;font-family:inherit;font-size:14px;
+    }
+    .input::placeholder{color:#c9d4dc;opacity:.85}
+    .input:focus{border-color:#8fc4eb}
+
+    .btn-fill{
+      width:100%;margin:10px 0;padding:12px 16px;border:1px solid var(--btn-bd);
+      background:var(--btn-bg);color:#e7edf1;text-transform:uppercase;
+      letter-spacing:.12em;font-weight:600;transition:.15s;
+    }
+    .btn-fill:hover{background:var(--btn-bg-hover)}
+
+    .small{font-size:12px;color:#c6cfda}
+    .small a{color:var(--muted);text-decoration:none}
+    .small a:hover{text-decoration:underline}
+    .top-link{font-size:12px;text-align:right;margin-top:-8px}
+    .top-link a{color:#cbd6df;text-decoration:none}
+    .top-link a:hover{text-decoration:underline}
+
+    /* feedback */
+    .alert{
+      font-size:13px; line-height:1.35;
+      padding:10px 12px; border-radius:6px;
+      border:1px solid; display:none; margin-top:6px;
+    }
+    .alert.error{ display:block; border-color:#ff9c94; background:rgba(255,105,97,.12); color:#ffe1df; }
+    .alert.success{ display:block; border-color:#6bd88f; background:rgba(40,167,69,.12); color:#dcffe7; }
+
+    /* ===== Modal de Data de Nascimento ===== */
+    .modal{
+      position:fixed; inset:0; display:none;
+      align-items:center; justify-content:center;
+      background:rgba(8,13,20,.55);
+      z-index:1000;
+    }
+    .modal.open{ display:flex; }
+    .modal-card{
+      width:min(92vw, 380px);
+      background:var(--panel-bg);
+      border:1px solid var(--btn-bd);
+      box-shadow:0 12px 32px rgba(0,0,0,.5);
+      border-radius:10px;
+      padding:18px;
+    }
+    .modal-title{margin:0 0 8px; font-weight:600; color:#dce5ec}
+    .wheel{
+      position:relative; height: 220px; overflow-y:auto;
+      background:var(--input-bg); border:1px solid var(--input-bd);
+      border-radius:8px; padding: 94px 0; /* cria zona central */
+      scroll-snap-type: y mandatory;
+      scrollbar-width:none;
+    }
+    .wheel::-webkit-scrollbar{width:0;height:0}
+    .wheel-item{
+      height:36px; display:flex; align-items:center; justify-content:center;
+      color:#c9d4dc; scroll-snap-align:center; font-weight:600;
+    }
+    .wheel-item.selected{ color:#e9eef2; font-size:18px; }
+    .wheel-mask{
+      pointer-events:none; position:absolute; inset:0; border-radius:8px;
+      background:linear-gradient(to bottom, rgba(15,24,34,.85), transparent 22%, transparent 78%, rgba(15,24,34,.85));
+    }
+    .wheel-lines{
+      pointer-events:none; position:absolute; left:0; right:0; top:50%;
+      height:36px; margin-top:-18px; border-top:1px solid var(--btn-bd); border-bottom:1px solid var(--btn-bd);
+      background:rgba(0,0,0,.06);
+    }
+    .modal-actions{ display:flex; gap:10px; margin-top:14px }
+    .btn{ flex:1; padding:10px 12px; border:1px solid var(--btn-bd); background:var(--btn-bg); color:#e7edf1; }
+    .btn:hover{ background:var(--btn-bg-hover) }
+
+    /* ==== CSS do Modal Termos de Uso (Copiado de index.html) ==== */
+    #modalTerms {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+    #modalTerms .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(1px);
+    }
+    #modalTerms .modal-dialog {
+      position: relative;
+      margin: 5% auto;
+      max-width: 700px;
+      width: 90%;
+      background-color: #1c2a3a;
+      color: var(--muted);
+      border-radius: 4px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.5);
+      display: flex;
+      flex-direction: column;
+    }
+    #modalTerms .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      background-color: #131d29;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    #modalTerms .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    #modalTerms .close {
+      padding: 0 4px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 28px;
+      font-weight: 400;
+      line-height: 1;
+      opacity: 0.8;
+      cursor: pointer;
+      transition: .15s;
+    }
+    #modalTerms .close:hover {
+      opacity: 1;
+      color: var(--text);
+    }
+    #modalTerms .modal-body {
+      padding: 20px;
+      line-height: 1.6;
+      max-height: 65vh;
+      overflow-y: auto;
+    }
+    #modalTerms .modal-body strong {
+      color: var(--text);
+      font-weight: 600;
+      display: block;
+      margin-top: 16px;
+    }
+    #modalTerms .modal-body p, #modalTerms .modal-body ul {
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+    #modalTerms .modal-body ul {
+      padding-left: 20px;
+    }
+    #modalTerms .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 12px 20px;
+      background-color: #131d29;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    #modalTerms .modal-footer button {
+      padding: 10px 24px;
+      border: 1px solid #2a6a9b;
+      border-radius: 3px;
+      background-color: #337ab7;
+      color: #fff;
+      font-family: "Montserrat", sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: .05em;
+      cursor: pointer;
+      transition: .15s;
+    }
+    #modalTerms .modal-footer button:hover {
+      background-color: #286090;
+      border-color: #204d74;
+    }
+
+    @media (max-width: 940px){
+      .page{ flex-direction:column; }
+      .panel{ width:100%; order:-1 }
+      .hero__content{ padding: 8vh 6vw 10vh }
+    }
+    @media (max-width: 420px){
+      .btn-outline, .btn-fill{ letter-spacing:.08em }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero" role="img" aria-label="Fundo com vegetação e caminho visto do alto">
+      <div class="hero__content">
+        <h1 class="brand" aria-label="ruin codes">
+          <span class="bkt">]</span><span class="run">ruin</span><span class="dot">.</span><span class="codes">codes</span><span class="bkt">[</span>
+        </h1>
+
+        <p>O ruin.codes é um sistema de submissão e correção automática de exercícios de programação,
+          com suporte a diversas linguagens como C/C++, Python, Java, Haskell, GoLang, dentre outras.</p>
+        <p>Ao navegar no ruin.codes você concorda com os <a href="#" id="openTerms">Termos de Uso</a></p>
+        <p>Note que o ruincodes não é um serviço mantido pelo STI, logo, em caso de problemas com a plataforma,
+          entre em contato com <a href="#">ruincodes@icmc.usp.br</a></p>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Painel de cadastro">
+      <div class="panel__inner">
+        <div class="top-link"><a href="../index.html">Já tenho conta? Fazer login</a></div>
+        <h2 class="section-title">Cadastrar</h2>
+
+        <form id="signup-form" action="#" method="post" novalidate>
+          <label class="label">
+            <input class="input" type="email" name="email" placeholder="Email" autocomplete="email" required>
+          </label>
+          <label class="label">
+            <input class="input" type="text" name="name" placeholder="Nome Completo" autocomplete="name" required>
+          </label>
+
+        <label class="label">
+            <input class="input" id="dob-display" type="text" placeholder="Data de Nascimento" readonly required>
+            <input type="hidden" name="dob" id="dob-hidden" required>
+          </label>
+
+          <label class="label">
+            <input class="input" type="password" name="password" placeholder="Senha" autocomplete="new-password" required>
+          </label>
+          <label class="label">
+            <input class="input" type="password" name="password_confirm" placeholder="Confirmar Senha" autocomplete="new-password" required>
+          </label>
+
+          <div id="feedback" class="alert"></div>
+
+          <button class="btn-fill" type="submit">CADASTRAR</button>
+          <p class="small">Clicando em Cadastrar você concorda com os <a href="#" id="openTermsFooter">Termos de Uso</a></p>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <div class="modal" id="dob-modal" aria-hidden="true" role="dialog" aria-labelledby="dob-title">
+    <div class="modal-card">
+      <h3 class="modal-title" id="dob-title">Selecionar data de nascimento</h3>
+      <div style="position:relative">
+        <div class="wheel" id="dob-wheel" tabindex="0" aria-label="Rodinha de datas"></div>
+        <div class="wheel-mask"></div>
+        <div class="wheel-lines" aria-hidden="true"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="dob-cancel">Cancelar</button>
+        <button type="button" class="btn" id="dob-ok">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalTerms" class="modal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <button type="button" class="close" id="closeTerms">&times;</button>
+          <h4 class="modal-title">Termos de Uso</h4>
+        </div>
+        <div class="modal-body">
+          <strong>Esta política é aplicada a todas as páginas hospedadas no domínio ruin.codes.</strong>
+          <p>Ao continuar navegando por estas páginas, você automaticamente concorda com as disposições listadas a seguir.</p>
+
+          <strong>Registros de visitação:</strong>
+          <p>No ruin.codes, coletamos absolutamente tudo sobre você: cliques, tempo de procrastinação, músicas que você ouve no Spotify e até quanto leite tem na sua geladeira. Esses dados são usados para nada, porque não sabemos o que estamos fazendo.</p>
+
+          <strong>Da alma do usuário:</strong>
+          <p>Ao aceitar estes termos, você concorda que sua alma será vendida à USP, que está precisando de verba para comprar café e toner para impressora. Em caso de inadimplência, sua alma será leiloada no Mercado Livre.</p>
+
+          <strong>Do teor dos programas submetidos:</strong>
+          <p>Você se compromete a não enviar vírus, worms, trojans ou código que funcione de primeira. Submissões que compilarem de primeira serão automaticamente reprovadas.</p>
+
+          <strong>Privacidade dos dados de programas e resultados:</strong>
+          <p>Seus programas não serão usados por ninguém, porque são ruins. No entanto, podemos exibir seus erros em uma live de stand-up comedy.</p>
+
+          <strong>Sobre correção automática e matrícula na USP:</strong>
+          <ul>
+            <li>Se o código rodar de primeira, sua matrícula na USP será automaticamente cancelada, pois é considerado <em>milagre acadêmico</em>.</li>
+            <li>Se for detectado plágio, sua matrícula também será cancelada, e seu nome poderá aparecer na lista de “exemplos negativos” da Semana da Computação.</li>
+          </ul>
+
+          <strong>Sobre verificação de plágio:</strong>
+          <p>Seu código será comparado com outros igualmente ruins. Se forem iguais, você será acusado de plágio. Se for diferente, você será acusado de inventar moda.</p>
+
+          <strong>Política de cookies:</strong>
+          <p>O ruin.codes não usa cookies digitais. Usamos cookies de padaria, que são comidos pela equipe antes de chegar até você.</p>
+
+          <strong>Segurança das informações:</strong>
+          <p>Não temos.</p>
+
+          <strong>Alterações:</strong>
+          <p>Estes termos podem mudar a qualquer momento, geralmente quando alguém da equipe entediado resolve brincar no editor.</p>
+
+          <strong>Questões legais:</strong>
+          <p>Qualquer conflito será resolvido em uma partida de truco, em São Carlos – desde que tragam baralho e cerveja.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" id="closeTermsFooter">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <script type="module">
+    /*************** Rodinha única (DOB) ***************/
+    const START = new Date(1950, 0, 1);  // 01/01/1950
+    const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+    const ITEM_H = 36;
+    const CHUNK_DAYS = 365 * 3;          // gera 3 anos por vez
+    const fmtLabel = d => d.toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric' });
+    const fmtValue = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const addDays = (date, n) => { const d=new Date(date); d.setDate(d.getDate()+n); return d; };
+
+    const wheel = document.getElementById('dob-wheel');
+    const modal = document.getElementById('dob-modal');
+    const display = document.getElementById('dob-display');
+    const hidden  = document.getElementById('dob-hidden');
+    const btnOk = document.getElementById('dob-ok');
+    const btnCancel = document.getElementById('dob-cancel');
+
+    let lastGenerated = null;
+
+    function ensureChunk() {
+      if (!lastGenerated) lastGenerated = addDays(START, -1);
+      const start = addDays(lastGenerated, 1);
+      let end = addDays(start, CHUNK_DAYS-1);
+      if (end > TODAY) end = TODAY;
+
+      const frag = document.createDocumentFragment();
+      for (let d = new Date(start); d <= end; d.setDate(d.getDate()+1)) {
+        const el = document.createElement('div');
+        el.className = 'wheel-item';
+        el.dataset.value = fmtValue(d);
+        el.textContent = fmtLabel(d);
+        frag.appendChild(el);
+      }
+      wheel.appendChild(frag);
+      lastGenerated = end;
+    }
+
+    function snapToCenter(smooth=true) {
+      const items = wheel.children;
+      if (!items.length) return;
+      const centerY = wheel.scrollTop + wheel.clientHeight/2;
+      let best=null, dist=Infinity;
+      for (const el of items) {
+        const y = el.offsetTop + el.offsetHeight/2;
+        const d = Math.abs(y - centerY);
+        if (d < dist){ best = el; dist = d; }
+      }
+      if (!best) return;
+      const target = best.offsetTop - (wheel.clientHeight/2 - best.offsetHeight/2);
+      wheel.scrollTo({ top: target, behavior: smooth ? 'smooth' : 'auto' });
+      for (const el of items) el.classList.toggle('selected', el === best);
+      wheel.dataset.selected = best.dataset.value;
+    }
+
+    function openModal(initialValue){
+      modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
+      if (!wheel.children.length) ensureChunk();
+      const targetValue = initialValue || hidden.value || fmtValue(START);
+      (function scrollWhenReady(){
+        const item = [...wheel.children].find(el => el.dataset.value === targetValue);
+        if (item){
+          const top = item.offsetTop - (wheel.clientHeight/2 - item.offsetHeight/2);
+          wheel.scrollTo({top, behavior:'auto'});
+          snapToCenter(false);
+          wheel.focus();
+        } else if (lastGenerated < TODAY){
+          ensureChunk(); requestAnimationFrame(scrollWhenReady);
+        }
+      })();
+    }
+    function closeModal(){
+      modal.classList.remove('open'); modal.setAttribute('aria-hidden','true');
+    }
+
+    display.addEventListener('click', () => openModal());
+    display.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openModal(); });
+
+    wheel.addEventListener('scroll', () => {
+      const nearEnd = wheel.scrollTop + wheel.clientHeight > wheel.scrollHeight - ITEM_H*10;
+      if (nearEnd && lastGenerated < TODAY) ensureChunk();
+      clearTimeout(wheel._t);
+      wheel._t = setTimeout(() => snapToCenter(true), 120);
+    });
+    wheel.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      wheel.scrollBy({ top: (e.key === 'ArrowDown' ? 1 : -1)*ITEM_H, behavior:'smooth' });
+    });
+
+    btnCancel.addEventListener('click', closeModal);
+    btnOk.addEventListener('click', () => {
+      const val = wheel.dataset.selected || fmtValue(START);
+      const [y,m,d] = val.split('-');
+      hidden.value = val;
+      display.value = `${d}/${m}/${y}`;
+      closeModal();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+    /*************** Cadastro local (IndexedDB + PBKDF2) ***************/
+    const DB_NAME = 'ruincodes-db', DB_VERSION = 1, STORE = 'users';
+    const enc = new TextEncoder();
+    function openDB(){
+      return new Promise((resolve,reject)=>{
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE)) {
+            const s = db.createObjectStore(STORE, { keyPath: 'email' });
+            s.createIndex('byCreated','createdAt');
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    const toB64 = u8 => btoa(String.fromCharCode(...u8));
+    const fromB64 = s => new Uint8Array([...atob(s)].map(c=>c.charCodeAt(0)));
+
+    async function pbkdf2(password, salt, iterations=120000){
+      const material = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt, iterations}, material, 256);
+      return new Uint8Array(bits);
+    }
+
+const Users = {
+  async create({email, name, dob, password}){
+    email = email.trim().toLowerCase();
+    const db = await openDB();
+
+    // 1) Checa se já existe (txn separada, readonly)
+    const exists = await new Promise((resolve, reject)=>{
+      const tx = db.transaction(STORE, 'readonly');
+      const st = tx.objectStore(STORE);
+      const req = st.get(email);
+      req.onsuccess = () => resolve(!!req.result);
+      req.onerror = () => reject(req.error);
+      tx.onabort = () => reject(tx.error || new Error('Transação abortada'));
+    });
+    if (exists) throw new Error('Email já cadastrado');
+
+    // 2) Deriva o hash FORA de qualquer transação
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const hash = await pbkdf2(password, salt);
+    const user = { email, name, dob, salt: toB64(salt), hash: toB64(hash), createdAt: Date.now() };
+
+    // 3) Salva em uma NOVA transação (readwrite)
+    await new Promise((resolve, reject)=>{
+      const tx = db.transaction(STORE, 'readwrite');
+      const st = tx.objectStore(STORE);
+      st.put(user);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error || new Error('Transação abortada'));
+    });
+
+    return {email, name, dob};
+  }
+};
+
+
+    /*************** Integra o formulário ***************/
+    const form = document.getElementById('signup-form');
+    const feedback = document.getElementById('feedback');
+
+    function showMsg(type, msg){
+      feedback.className = 'alert ' + (type || '');
+      feedback.textContent = msg || '';
+    }
+
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      showMsg('', '');
+
+      // ✅ NÃO use form.name (colide com atributo do <form>)
+      const email = form.querySelector('[name="email"]').value.trim();
+      const name  = form.querySelector('[name="name"]').value.trim();
+      const dob   = form.querySelector('[name="dob"]').value.trim();
+      const pass  = form.querySelector('[name="password"]').value;
+      const pass2 = form.querySelector('[name="password_confirm"]').value;
+
+      if (!email || !name || !dob || !pass || !pass2){ showMsg('error','Preencha todos os campos.'); return; }
+      if (pass !== pass2){ showMsg('error','As senhas não coincidem.'); return; }
+
+      try{
+        await Users.create({email, name, dob, password: pass});
+        showMsg('success','Cadastro concluído! Redirecionando…');
+        setTimeout(()=>{ location.href = '../index.html'; }, 600); // volta pro login
+      }catch(err){
+        showMsg('error', err?.message || 'Erro ao cadastrar. Tente novamente.');
+      }
+    });
+  </script>
+
+  <script>
+    const modalTerms = document.getElementById("modalTerms");
+    const openBtn = document.getElementById("openTerms");
+    const openBtnFooter = document.getElementById("openTermsFooter");
+    const closeBtn = document.getElementById("closeTerms");
+    const closeFooter = document.getElementById("closeTermsFooter");
+
+    // Funções para abrir/fechar o modal
+    const openModal = (event) => {
+      event.preventDefault();
+      modalTerms.style.display = "block";
+    };
+    const closeModal = () => {
+      modalTerms.style.display = "none";
+    };
+
+    // Listeners para abrir o modal (nos dois links)
+    if (openBtn) openBtn.addEventListener("click", openModal);
+    if (openBtnFooter) openBtnFooter.addEventListener("click", openModal);
+
+    // Listeners para fechar o modal
+    closeBtn.addEventListener("click", closeModal);
+    closeFooter.addEventListener("click", closeModal);
+    window.addEventListener("click", (event) => {
+      if (event.target == modalTerms) {
+        closeModal();
+      }
+    });
+  </script>
+</body>
+</html>
